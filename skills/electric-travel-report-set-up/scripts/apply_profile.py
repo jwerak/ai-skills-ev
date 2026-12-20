@@ -90,6 +90,33 @@ def validate_profile(profile: dict[str, Any]) -> list[str]:
                     errors.append(f"vehicle.imageScale must be > 0, got {img_scale!r}")
             except (TypeError, ValueError):
                 errors.append(f"vehicle.imageScale must be numeric, got {img_scale!r}")
+        max_kw = vehicle.get("maxChargeKw")
+        if max_kw is not None:
+            try:
+                if float(max_kw) <= 0:
+                    errors.append(f"vehicle.maxChargeKw must be > 0, got {max_kw!r}")
+            except (TypeError, ValueError):
+                errors.append(f"vehicle.maxChargeKw must be numeric, got {max_kw!r}")
+
+    routing = profile.get("routing")
+    if routing is not None:
+        if not isinstance(routing, dict):
+            errors.append("routing must be a JSON object when provided")
+        else:
+            dc = routing.get("defaultConsumptionKwh100")
+            if dc is not None:
+                try:
+                    if float(dc) <= 0:
+                        errors.append(f"routing.defaultConsumptionKwh100 must be > 0, got {dc!r}")
+                except (TypeError, ValueError):
+                    errors.append(f"routing.defaultConsumptionKwh100 must be numeric, got {dc!r}")
+            rs = routing.get("defaultReserveSoc")
+            if rs is not None:
+                try:
+                    if not (0.0 <= float(rs) < 50.0):
+                        errors.append(f"routing.defaultReserveSoc must be in [0, 50), got {rs!r}")
+                except (TypeError, ValueError):
+                    errors.append(f"routing.defaultReserveSoc must be numeric, got {rs!r}")
 
     locale = profile.get("locale")
     if not isinstance(locale, dict) or not str(locale.get("language") or "").strip():

@@ -10,6 +10,7 @@ No specific car brand, body type, or personal data is baked into this repository
 | :--- | :--- |
 | [`electric-travel-report-set-up`](./skills/electric-travel-report-set-up/SKILL.md) | Interactive onboarding wizard that collects your EV display name, optional local vehicle image (`.svg`/`.png`/`.jpg`/`.webp`), language/units/currency, charging data sources, and publishing target, saving them locally outside this repo. |
 | [`electric-travel-report`](./skills/electric-travel-report/SKILL.md) | Generates a fully self-contained, zero-CDN offline HTML5 Canvas + Web Audio **Morphing Cockpit** road-trip animation (`16:9` & `9:16`, in-browser video export, chill lo-fi audio, unified "Since charging" vs. "Since start" telemetry, ride vs. charging time split, KPI cards, and telemetry table). |
+| [`ev-route-planner`](./skills/ev-route-planner/SKILL.md) | Universal EV route planner that generates dark cockpit PNG cards with elevation + SoC projections, corridor fast CCS chargers, charge-to-reach timing, and Google Maps links (reuses the local EV profile from `electric-travel-report-set-up`). |
 
 ## Installation
 
@@ -18,6 +19,7 @@ Symlink both skills into your global Antigravity skills directory (`~/.agents/sk
 ```bash
 ln -sfn ~/git/ai-skills-ev/skills/electric-travel-report-set-up ~/.agents/skills/electric-travel-report-set-up
 ln -sfn ~/git/ai-skills-ev/skills/electric-travel-report ~/.agents/skills/electric-travel-report
+ln -sfn ~/git/ai-skills-ev/skills/ev-route-planner ~/.agents/skills/ev-route-planner
 ```
 
 ## Layered Profile Resolution

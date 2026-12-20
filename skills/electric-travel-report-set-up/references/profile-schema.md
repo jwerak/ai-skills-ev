@@ -102,3 +102,14 @@ Pass `--scope workspace` (default), `--scope user`, or `--scope skill` (private 
 - `dataSources[].type`: recommended `"google_sheet"`, `"csv"`, `"dashboard_photos"`, `"charging_app"`, `"abrp"`, `"manual"`.
 - `publishing.mode`: `"local"`, `"static_site"`, `"windmill"`, or `"github_pages"`.
 - `publishing.navLinks[]` / `publishing.footerLinks[]`: `{ "label": "...", "url": "...", "external": false, "accent": false, "active": false }`.
+
+
+## Optional Route Planner Fields (`ev-route-planner`)
+
+The same local `profile.json` is automatically shared with `ev-route-planner`:
+
+- `vehicle.maxChargeKw`: optional peak DC charging power in `kW` (default `150`).
+- `vehicle.chargeCurve`: optional piecewise DC charging curve as `[[soc_lo, soc_hi, avg_kw], ...]`.
+- `routing.defaultConsumptionKwh100`: optional default consumption in `kWh/100 km` (default `22.0`).
+- `routing.defaultReserveSoc`: optional target arrival reserve buffer in `%` (default `15`).
+- `routing.curatedHubsPath`: optional local path to a personal curated charging hubs JSON file (never commit personal data to `ai-skills-ev`).

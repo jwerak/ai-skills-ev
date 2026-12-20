@@ -1,0 +1,88 @@
+{
+  "start": {
+    "label": "Munich",
+    "lat": 48.1351,
+    "lon": 11.5820,
+    "source": "fixture"
+  },
+  "end": {
+    "label": "Bolzano",
+    "lat": 46.4983,
+    "lon": 11.3548,
+    "source": "fixture"
+  },
+  "distance_km": 276.0,
+  "duration_min": 195,
+  "route_source": "fixture",
+  "profile_points": [
+    { "km": 0.0,   "lat": 48.1351, "lon": 11.5820, "elev_m": 519.0 },
+    { "km": 58.0,  "lat": 47.8200, "lon": 12.1100, "elev_m": 455.0 },
+    { "km": 95.0,  "lat": 47.5830, "lon": 12.1700, "elev_m": 499.0 },
+    { "km": 152.0, "lat": 47.2692, "lon": 11.4041, "elev_m": 574.0 },
+    { "km": 190.0, "lat": 47.0056, "lon": 11.5060, "elev_m": 1370.0 },
+    { "km": 232.0, "lat": 46.7150, "lon": 11.6560, "elev_m": 560.0 },
+    { "km": 276.0, "lat": 46.4983, "lon": 11.3548, "elev_m": 262.0 }
+  ],
+  "osm_chargers": [
+    {
+      "id": "sample-irschenberg",
+      "name": "Irschenberg HPC Hub (A8)",
+      "operator": "Highway HPC",
+      "lat": 47.8320,
+      "lon": 11.9150,
+      "route_km": 46.0,
+      "off_route_km": 0.5,
+      "max_kw": 350,
+      "stalls": "6x CCS 350 kW",
+      "payment": "App / Card",
+      "bike_rating": "green",
+      "is_top": true,
+      "source": "osm"
+    },
+    {
+      "id": "sample-kufstein",
+      "name": "Kufstein Fast Charge (A12)",
+      "operator": "Alpine Charge",
+      "lat": 47.5810,
+      "lon": 12.1680,
+      "route_km": 96.0,
+      "off_route_km": 0.4,
+      "max_kw": 300,
+      "stalls": "8x CCS 300 kW",
+      "payment": "Roaming / Card",
+      "bike_rating": "green",
+      "is_top": true,
+      "source": "osm"
+    },
+    {
+      "id": "sample-innsbruck",
+      "name": "Innsbruck West HPC (A12)",
+      "operator": "Highway HPC",
+      "lat": 47.2620,
+      "lon": 11.3850,
+      "route_km": 154.0,
+      "off_route_km": 0.6,
+      "max_kw": 350,
+      "stalls": "6x CCS 350 kW",
+      "payment": "App / Card",
+      "bike_rating": "green",
+      "is_top": true,
+      "source": "osm"
+    },
+    {
+      "id": "sample-brenner",
+      "name": "Brenner Pass HPC (A22)",
+      "operator": "Highway HPC",
+      "lat": 47.0020,
+      "lon": 11.5050,
+      "route_km": 191.0,
+      "off_route_km": 0.3,
+      "max_kw": 350,
+      "stalls": "6x CCS 350 kW",
+      "payment": "App / Card",
+      "bike_rating": "green",
+      "is_top": true,
+      "source": "osm"
+    }
+  ]
+}

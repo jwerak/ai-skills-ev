@@ -28,7 +28,7 @@ supported fields and validation rules.
    - **`user` (machine-wide outside any repo):** `~/.config/electric-travel-report/`
    - **`skill` (only for private forks):** inside the skill folder itself
 2. **Collect electric vehicle details** (keep everything generic — no assumptions about EV type):
-   - Display name, optional trim/range subtitle, and battery capacity (`kWh`).
+   - Display name, optional trim/range subtitle, battery capacity (`kWh`), and optional peak DC charging power (`maxChargeKw`) + route-planner defaults (`routing.defaultConsumptionKwh100`, `routing.defaultReserveSoc`, `routing.curatedHubsPath`) shared with `ev-route-planner`.
    - Accent color (`#RRGGBB`, used for subtle glow and the neutral fallback EV silhouette).
    - Charge port side (`"rear"` or `"front"`) for the charging indicator overlay.
    - **Local vehicle picture** (optional): ask if the user has a local `.svg`, `.png`, `.jpg`, `.jpeg`, or `.webp` side-profile image of their EV. If they upload a photo or describe it, you may create a clean local `vehicle.svg` right inside their profile directory and pass it via `--vehicle-image`. Keep the image strictly local — never commit personal vehicle pictures into `ai-skills-ev`.
