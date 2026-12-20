@@ -1,0 +1,64 @@
+{
+  "configured": true,
+  "ownerName": "Alex Example",
+  "updatedAt": "2026-12-20",
+  "vehicle": {
+    "name": "Example EV SUV",
+    "subtitle": "Long Range AWD",
+    "bodyStyle": "suv",
+    "primaryColor": "#2563eb",
+    "twoTone": false,
+    "roofColor": "#f8fafc",
+    "wheelStyle": "aero-5",
+    "chargePortSide": "rear",
+    "batteryKwh": 77,
+    "cabinStatusText": "21.0 °C AUTO • ECO"
+  },
+  "locale": {
+    "language": "en",
+    "decimalSep": ".",
+    "thousandsSep": ","
+  },
+  "currency": {
+    "code": "EUR",
+    "symbol": "€",
+    "position": "suffix",
+    "decimals": 2,
+    "homeRatePerKwh": 0.28,
+    "homeStartKwhDefault": 60
+  },
+  "units": {
+    "distance": "km",
+    "speed": "km/h",
+    "consumption": "kWh/100 km",
+    "elevation": "m",
+    "temp": "°C"
+  },
+  "animation": {
+    "defaultAspect": "16x9",
+    "pacing": "relaxed",
+    "musicEnabled": true
+  },
+  "dataSources": [
+    {
+      "type": "csv",
+      "name": "Charging Log CSV",
+      "location": "./data/charging_log.csv",
+      "notes": "Contains date, location, operator, kWh, duration, cost"
+    },
+    {
+      "type": "dashboard_photos",
+      "name": "In-car trip computer screenshots",
+      "notes": "Mix of Since Charge and Since Start tabs"
+    }
+  ],
+  "publishing": {
+    "mode": "local",
+    "outputDir": "./output",
+    "siteTitle": "EV Trips",
+    "baseUrl": "",
+    "navLinks": [],
+    "footerLinks": []
+  },
+  "labels": {}
+}

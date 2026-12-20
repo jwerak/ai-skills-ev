@@ -1,0 +1,168 @@
+{
+  "title": "Munich → Lake Garda",
+  "subtitle": "Alpine summer EV road trip",
+  "date": "2026-07-14",
+  "displayDate": "Jul 14, 2026",
+  "originLabel": "Munich",
+  "destinationLabel": "Riva del Garda",
+  "countriesLine": "DE  →  AT  →  IT",
+  "etaCalloutTitle": "Navigation ETA (07:30): 13:15",
+  "etaCalloutValue": "Arrived: 13:12 — 3 min ahead of plan ✓",
+  "summaryTitle": "Alpine Crossing Summary",
+  "tempNote": "Cool mountain pass to warm lakeside",
+  "finaleNote": "Sample dataset • confirmed station receipts",
+  "homeStartKwh": 62,
+  "stops": [
+    {
+      "chip": "Start",
+      "name": "Munich",
+      "shortName": "Munich",
+      "city": "Start · DE",
+      "country": "DE",
+      "lat": 48.1351,
+      "lon": 11.582,
+      "elev": 519,
+      "timeStr": "07:30",
+      "tempC": 18.5,
+      "cumKm": 0,
+      "cumMin": 0,
+      "sourceTag": "Navigation",
+      "sourceCls": "badge-photo"
+    },
+    {
+      "chip": "1 Brenner",
+      "name": "IONITY Brenner Outlet",
+      "shortName": "Brenner",
+      "city": "Brennero, IT",
+      "country": "IT",
+      "lat": 47.0012,
+      "lon": 11.5056,
+      "elev": 1370,
+      "timeStr": "09:42",
+      "tempC": 12.0,
+      "legKm": 176,
+      "legMin": 128,
+      "legSpeed": 83,
+      "legCons": 23.4,
+      "cumKm": 176,
+      "cumMin": 128,
+      "cumSpeed": 83,
+      "cumCons": 23.4,
+      "chargeKwh": 38.6,
+      "chargeMin": 21,
+      "chargeMinEst": false,
+      "avgKw": 110,
+      "operator": "IONITY",
+      "powerTag": "350 kW HPC",
+      "cost": 15.05,
+      "altCostText": "€0.39/kWh Passport",
+      "note": "Steady climb over the Brenner Pass (1,370 m)",
+      "sourceTag": "Photo: Since start",
+      "sourceCls": "badge-photo"
+    },
+    {
+      "chip": "2 Trento",
+      "name": "Ewiva Trento Nord",
+      "shortName": "Trento",
+      "city": "Trento, IT",
+      "country": "IT",
+      "lat": 46.1045,
+      "lon": 11.1069,
+      "elev": 194,
+      "timeStr": "11:58",
+      "tempC": 25.0,
+      "legKm": 154,
+      "legMin": 106,
+      "legSpeed": 87,
+      "legCons": 14.8,
+      "cumKm": 330,
+      "cumMin": 234,
+      "cumSpeed": 85,
+      "cumCons": 19.3,
+      "chargeKwh": 26.4,
+      "chargeMin": 16,
+      "chargeMinEst": false,
+      "avgKw": 99,
+      "operator": "Ewiva",
+      "powerTag": "300 kW HPC",
+      "cost": 14.26,
+      "altCostText": "€0.54/kWh roaming",
+      "note": "Strong regenerative descent down the Adige Valley",
+      "sourceTag": "Photo: Since charge",
+      "sourceCls": "badge-calc"
+    },
+    {
+      "chip": "Finish",
+      "name": "Riva del Garda",
+      "shortName": "Garda",
+      "city": "Finish · IT",
+      "country": "IT",
+      "lat": 45.8858,
+      "lon": 10.8407,
+      "elev": 65,
+      "timeStr": "13:12",
+      "tempC": 27.5,
+      "legKm": 75,
+      "legMin": 56,
+      "legSpeed": 80,
+      "legCons": 16.9,
+      "cumKm": 405,
+      "cumMin": 290,
+      "cumSpeed": 84,
+      "cumCons": 18.9,
+      "sourceTag": "Photo: Since start",
+      "sourceCls": "badge-ok"
+    }
+  ],
+  "elevationProfile": [
+    { "km": 0, "elev": 519 },
+    { "km": 68, "elev": 640 },
+    { "km": 115, "elev": 574 },
+    { "km": 148, "elev": 980 },
+    { "km": 176, "elev": 1370 },
+    { "km": 235, "elev": 820 },
+    { "km": 288, "elev": 265 },
+    { "km": 330, "elev": 194 },
+    { "km": 370, "elev": 140 },
+    { "km": 405, "elev": 65 }
+  ],
+  "elevationPeaks": [
+    { "km": 176, "elev": 1370, "label": "Brenner Pass 1,370 m", "shortLabel": "Brenner 1,370 m" }
+  ],
+  "map": {
+    "waterPolygons": [
+      [
+        [10.80, 45.88],
+        [10.88, 45.87],
+        [10.87, 45.75],
+        [10.82, 45.64],
+        [10.74, 45.66],
+        [10.76, 45.78]
+      ]
+    ],
+    "borders": [
+      [
+        [10.45, 47.45],
+        [11.05, 47.42],
+        [11.65, 47.62],
+        [12.35, 47.68]
+      ],
+      [
+        [10.45, 46.85],
+        [11.15, 46.96],
+        [11.51, 47.00],
+        [12.20, 47.04]
+      ]
+    ],
+    "regionLabels": [
+      { "text": "DE", "lon": 11.15, "lat": 47.88 },
+      { "text": "AT", "lon": 11.15, "lat": 47.22 },
+      { "text": "IT", "lon": 11.55, "lat": 46.32 },
+      { "text": "GARDA", "lon": 10.82, "lat": 45.76, "sea": true }
+    ]
+  },
+  "methodologyNotes": [
+    "Sample trip demonstrating unified 'Since charging' vs. 'Since start' telemetry, Alpine elevation scaling, and water/border map overlays.",
+    "Time balance: 5:42 h elapsed (07:30 → 13:12) = ~5:05 h pure driving + 0:37 h charging across 2 HPC stops (on-board driving counter: 4:50 h)."
+  ]
+}

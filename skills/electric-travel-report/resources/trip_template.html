@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="__HTML_LANG__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="trip-title" content="__META_TITLE__">
+  <meta name="trip-date" content="__META_DATE__">
+  <meta name="trip-summary" content="__META_SUMMARY__">
+  <meta name="trip-badge" content="__META_BADGE__">
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-panel: #0f172a;
+      --bg-card: #111c33;
+      --bg-page: #0b1120;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-accent: rgba(56, 189, 248, 0.35);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --text-main: #f8fafc;
+      --text-sec: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 18% 0%, #0f1f3d 0%, var(--bg-page) 52%, #060a14 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: rgba(7, 13, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-link:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .nav-link.active {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+    .nav-accent {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399 !important;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    .nav-accent:hover {
+      background: rgba(16, 185, 129, 0.25) !important;
+      color: #ffffff !important;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 16px 52px 16px;
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cyan-soft);
+      color: #7dd3fc;
+      border: 1px solid var(--border-accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(22px, 3.2vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .eta-pill {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: #6ee7b7;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .studio-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      margin-bottom: 24px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      background: transparent;
+      color: var(--text-sec);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: #ffffff; }
+    .seg-btn[aria-pressed="true"] {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .ctrl-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ctrl-btn:hover { border-color: var(--cyan); background: #26354d; }
+    .ctrl-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .ctrl-btn.primary:hover { background: #0369a1; }
+    .ctrl-btn.export {
+      background: #059669;
+      border-color: #34d399;
+    }
+    .ctrl-btn.export:hover { background: #047857; }
+    .ctrl-btn.danger {
+      background: #b91c1c;
+      border-color: #f87171;
+    }
+    .ctrl-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .speed-select {
+      background: #070d19;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rec-status {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .rec-status.active { display: flex; }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #ef4444;
+      animation: recPulse 1s infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .stage-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #040811;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    #stage {
+      display: block;
+      width: 100%;
+      max-width: 1040px;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      background: #060b16;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    #stage.portrait {
+      max-width: 390px;
+      aspect-ratio: 9 / 16;
+    }
+
+    .scrubber-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .scrubber {
+      flex: 1;
+      min-width: 180px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .phase-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .chip-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-sec);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .chip-btn:hover { color: #ffffff; border-color: var(--cyan); }
+    .chip-btn.active {
+      background: var(--cyan-soft);
+      color: #7dd3fc;
+      border-color: var(--cyan);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kpi-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .section-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+    .section-card h2 {
+      margin: 0 0 6px 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .section-note {
+      margin: 0 0 14px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      vertical-align: middle;
+    }
+    th {
+      background: #070d19;
+      color: #94a3b8;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.05); }
+    td.num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    .badge-photo { background: var(--cyan-soft); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+    .badge-calc { background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.28); }
+    .badge-est { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.42); }
+    .badge-ok { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.42); }
+
+    .method-box {
+      background: rgba(7, 13, 25, 0.72);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+    .method-box p { margin: 0 0 6px 0; }
+    .method-box p:last-child { margin-bottom: 0; }
+
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .footer a { color: #7dd3fc; text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar" id="topNavbar" style="display:none;">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <span class="nav-title" id="navTitle"></span>
+      </div>
+      <nav class="nav-menu" id="navMenu"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-badge" id="heroBadge"></div>
+        <h1 id="heroTitle"></h1>
+        <p class="hero-sub" id="heroSub"></p>
+      </div>
+      <div class="eta-pill" id="etaPill" style="display:none;"></div>
+    </section>
+
+    <section class="studio-card">
+      <div class="toolbar">
+        <div class="tool-group">
+          <div class="seg-group" role="group" id="aspectGroup">
+            <button id="btnAspect16" type="button" class="seg-btn" aria-pressed="true"></button>
+            <button id="btnAspect9" type="button" class="seg-btn" aria-pressed="false"></button>
+          </div>
+          <button id="btnPlay" type="button" class="ctrl-btn primary"></button>
+          <button id="btnRestart" type="button" class="ctrl-btn"></button>
+          <select id="speedSelect" class="speed-select">
+            <option value="0.75"></option>
+            <option value="1" selected></option>
+            <option value="1.5"></option>
+          </select>
+        </div>
+
+        <div class="tool-group">
+          <button id="btnMusic" type="button" class="ctrl-btn" aria-pressed="true"></button>
+          <button id="btnExport" type="button" class="ctrl-btn export"></button>
+          <button id="btnCancelExport" type="button" class="ctrl-btn danger" style="display:none;"></button>
+        </div>
+      </div>
+
+      <div id="recStatus" class="rec-status" role="status" aria-live="polite">
+        <span class="rec-dot"></span>
+        <span id="recStatusText"></span>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="stage" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="scrubber-row">
+        <input id="scrubber" class="scrubber" type="range" min="0" max="1000" value="0">
+        <span id="phaseLabel" class="phase-label"></span>
+      </div>
+
+      <div class="chips-row" id="chipsRow"></div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="section-card">
+      <h2 id="tableTitle"></h2>
+      <p class="section-note" id="tableNote"></p>
+      <div class="table-wrap">
+        <table>
+          <thead id="telemetryHead"></thead>
+          <tbody id="telemetryBody"></tbody>
+        </table>
+      </div>
+      <div class="method-box" id="methodBox" style="display:none;"></div>
+    </section>
+
+    <footer class="footer">
+      <div id="footerLinks"></div>
+      <div id="footerNote" style="margin-top: 6px; font-size: 12px;"></div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const TRIP_CONFIG = __TRIP_CONFIG_JSON__;
+
+      const DEFAULT_LABELS = {
+        en: {
+          eyebrow: "🎬 Animated EV Trip Report • Morphing Cockpit",
+          aspect16: "16:9 Wide",
+          aspect9: "9:16 Vertical",
+          aspectAria: "Aspect ratio",
+          play: "▶ Play",
+          pause: "⏸ Pause",
+          restart: "↺ Restart",
+          speedAria: "Playback speed",
+          musicOn: "🔊 Music",
+          musicOff: "🔇 Music",
+          musicClick: "🔇 Music (click)",
+          musicTitle: "Toggle chill background music",
+          exportBtn: "🎬 Export Video",
+          cancelBtn: "Cancel",
+          scrubberAria: "Animation timeline",
+          chipsAria: "Jump to stop",
+          recording: "Recording",
+          videoLabel: "video",
+          plusAudio: " + audio",
+          finalizing: "Finalizing file...",
+          exportUnsupported: "This browser does not support direct Canvas video export (try Chrome or Edge).",
+          recorderUnavailable: "MediaRecorder is not available in this browser.",
+          introLabel: "Intro",
+          legLabel: "Leg",
+          stopLabel: "Stop",
+          finalLegLabel: "Final Leg",
+          summaryLabel: "Summary",
+          startLabel: "Start",
+          finishLabel: "Finish",
+          stopsWord: "stops",
+          distanceCaps: "DISTANCE",
+          stopsCaps: "STOPS",
+          chargedCaps: "CHARGED",
+          elevationCaps: "ELEVATION PROFILE",
+          costCaps: "CHARGING COST",
+          legArrivalCaps: "ARRIVAL · LEG",
+          sinceChargingCaps: "SINCE CHARGING · CURRENT LEG",
+          sinceStartCaps: "SINCE START · TOTAL",
+          driveLabel: "Drive",
+          chargeShort: "Chg",
+          chargingWord: "Charging",
+          drivingWord: "Driving",
+          totalWord: "Total",
+          paidSoFar: "Paid so far",
+          estTag: "est.",
+          avgLegSpeed: "avg leg speed",
+          ofTotal: "of",
+          directionTo: "To",
+          summaryTitle: "Trip Summary",
+          rideChargeCaps: "DRIVE / CHARGE",
+          consChargedCaps: "AVG CONS / CHARGED",
+          publicCostCaps: "PUBLIC COST",
+          publicWord: "public",
+          withHomeWord: "incl. home",
+          onBoardPc: "on-board",
+          andBreaks: "charging & stops",
+          tempRange: "Temp",
+          kpiDistance: "Total Distance",
+          kpiDriveTime: "Drive Time",
+          kpiChargeTime: "Charging Time",
+          kpiAvgCons: "Avg Consumption",
+          kpiCost: "Charging Cost",
+          kpiTemp: "Outside Temp",
+          tableTitle: "Unified Telemetry Table (Since Charging vs. Since Start)",
+          tableNote: "Dashboard readings are unified so every checkpoint shows both leg metrics (since last charge) and cumulative metrics (from start).",
+          thStop: "Checkpoint / Stop",
+          thTimeTemp: "Time / Temp",
+          thLeg: "Leg (Since Charging)",
+          thCum: "Total (Since Start)",
+          thChargeOp: "Charge / Operator",
+          thCost: "Cost",
+          thSource: "Source",
+          tripStart: "Trip start",
+          methodTitle: "Methodology & Notes:",
+          offlineFooter: "Self-contained offline HTML5 Canvas + Web Audio (zero external CDNs)"
+        },
+        cs: {
+          eyebrow: "🎬 Animovaný záznam cesty • Morphing Cockpit",
+          aspect16: "16:9 Širokoúhlé",
+          aspect9: "9:16 Na výšku",
+          aspectAria: "Poměr stran",
+          play: "▶ Přehrát",
+          pause: "⏸ Pozastavit",
+          restart: "↺ Od začátku",
+          speedAria: "Rychlost přehrávání",
+          musicOn: "🔊 Hudba",
+          musicOff: "🔇 Hudba",
+          musicClick: "🔇 Hudba (klik)",
+          musicTitle: "Zapnout / vypnout chill hudbu na pozadí",
+          exportBtn: "🎬 Exportovat video",
+          cancelBtn: "Zrušit",
+          scrubberAria: "Časová osa animace",
+          chipsAria: "Rychlý skok na zastávku",
+          recording: "Nahrávám",
+          videoLabel: "video",
+          plusAudio: " + hudbu",
+          finalizing: "Dokončuji soubor...",
+          exportUnsupported: "Tento prohlížeč nepodporuje přímý export videa z Canvasu (zkuste Chrome/Edge).",
+          recorderUnavailable: "MediaRecorder není v tomto prohlížeči dostupný.",
+          introLabel: "Úvod",
+          legLabel: "Úsek",
+          stopLabel: "Zastávka",
+          finalLegLabel: "Finále",
+          summaryLabel: "Souhrn",
+          startLabel: "Start",
+          finishLabel: "Cíl",
+          stopsWord: "zastávek",
+          distanceCaps: "VZDÁLENOST",
+          stopsCaps: "ZASTÁVKY",
+          chargedCaps: "DOBITO",
+          elevationCaps: "VÝŠKOVÝ PROFIL",
+          costCaps: "CENA NABITÍ",
+          legArrivalCaps: "PŘÍJEZD · ÚSEK",
+          sinceChargingCaps: "OD NABÍJENÍ · AKTUÁLNÍ ÚSEK",
+          sinceStartCaps: "OD STARTU · CELKEM",
+          driveLabel: "Jízda",
+          chargeShort: "Nab.",
+          chargingWord: "Nabíjení",
+          drivingWord: "Jízda",
+          totalWord: "Celkem",
+          paidSoFar: "Průběžně zaplaceno",
+          estTag: "odhad",
+          avgLegSpeed: "průměr úseku",
+          ofTotal: "z",
+          directionTo: "Směr",
+          summaryTitle: "Souhrn cesty elektromobilem",
+          rideChargeCaps: "JÍZDA / NABÍJENÍ",
+          consChargedCaps: "SPOTŘEBA / NABITÍ",
+          publicCostCaps: "VEŘEJNÁ CENA",
+          publicWord: "veřejně",
+          withHomeWord: "s dom.",
+          onBoardPc: "palubní PC",
+          andBreaks: "nabíjení a pauzy",
+          tempRange: "Teplota",
+          kpiDistance: "Celková vzdálenost",
+          kpiDriveTime: "Doba jízdy",
+          kpiChargeTime: "Doba nabíjení",
+          kpiAvgCons: "Průměrná spotřeba",
+          kpiCost: "Cena nabíjení",
+          kpiTemp: "Venkovní teplota",
+          tableTitle: "Sjednocená tabulka telemetrie (Od nabíjení vs. Od startu)",
+          tableNote: "Údaje z palubního počítače jsou sjednoceny tak, aby u každého bodu existovaly údaje za poslední úsek i kumulativní hodnoty od startu.",
+          thStop: "Bod / Zastávka",
+          thTimeTemp: "Čas / °C",
+          thLeg: "Úsek (Od nabíjení)",
+          thCum: "Celkem (Od startu)",
+          thChargeOp: "Dobíjení / Operátor",
+          thCost: "Cena",
+          thSource: "Zdroj",
+          tripStart: "Start cesty",
+          methodTitle: "Poznámka k metodice:",
+          offlineFooter: "Generováno bez externích CDN (plně offline HTML5 Canvas + Web Audio)"
+        }
+      };
+
+      const localeCfg = TRIP_CONFIG.locale || {};
+      const lang = (localeCfg.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
+      const L = Object.assign({}, DEFAULT_LABELS[lang] || DEFAULT_LABELS.en, TRIP_CONFIG.labels || {});
+      const decSep = localeCfg.decimalSep != null ? localeCfg.decimalSep : (lang === "cs" ? "," : ".");
+      const thouSep = localeCfg.thousandsSep != null ? localeCfg.thousandsSep : (lang === "cs" ? " " : ",");
+
+      const curCfg = Object.assign({ code: "EUR", symbol: "€", position: "suffix", decimals: 2 }, TRIP_CONFIG.currency || {});
+      const unitCfg = Object.assign({
+        distance: "km",
+        speed: "km/h",
+        consumption: "kWh/100 km",
+        elevation: "m",
+        temp: "°C"
+      }, TRIP_CONFIG.units || {});
+      const vehicleCfg = Object.assign({
+        name: "Electric Vehicle",
+        subtitle: "",
+        bodyStyle: "suv",
+        primaryColor: "#2563eb",
+        twoTone: false,
+        roofColor: "#f8fafc",
+        chargePortSide: "rear",
+        cabinStatusText: ""
+      }, TRIP_CONFIG.vehicle || {});
+      const animCfg = Object.assign({ defaultAspect: "16x9", pacing: "relaxed", musicEnabled: true }, TRIP_CONFIG.animation || {});
+      const pubCfg = Object.assign({ mode: "local", footerLinks: [], navLinks: [], siteTitle: "" }, TRIP_CONFIG.publishing || {});
+      const trip = TRIP_CONFIG.trip || {};
+      const summary = TRIP_CONFIG.summary || {};
+      const STOPS = Array.isArray(trip.stops) ? trip.stops : [];
+      const LAST_IDX = Math.max(0, STOPS.length - 1);
+      const TOTAL_DIST = Math.max(1, Number(summary.totalKm || (LAST_IDX >= 0 ? STOPS[LAST_IDX].cumKm : 0) || 1));
+
+      const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+      const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+
+      // Cumulative arrays for charging stops
+      const CUM_KWH_CHG = [];
+      const CUM_COST = [];
+      const CUM_CHG_MIN = [];
+      let sumK = 0, sumC = 0, sumM = 0;
+      for (let i = 0; i < STOPS.length; i++) {
+        sumK += Number(STOPS[i].chargeKwh || 0);
+        sumC += Number(STOPS[i].cost || 0);
+        sumM += Number(STOPS[i].chargeMin || 0);
+        CUM_KWH_CHG.push(sumK);
+        CUM_COST.push(sumC);
+        CUM_CHG_MIN.push(sumM);
+      }
+
+      const MAX_REF_KWH = Math.max(
+        10,
+        Math.ceil(Math.max(0, ...STOPS.map((s) => Number(s.chargeKwh || 0))) * 1.12 / 5) * 5
+      );
+
+      // Pacing presets & dynamic timeline builder
+      const PACING_MAP = {
+        relaxed: { intro: 6.0, drive: 4.8, charge: 5.8, finalDrive: 4.4, finale: 8.0 },
+        standard: { intro: 4.5, drive: 3.4, charge: 4.4, finalDrive: 3.2, finale: 6.0 },
+        fast: { intro: 3.2, drive: 2.4, charge: 3.2, finalDrive: 2.4, finale: 4.5 }
+      };
+      const pace = PACING_MAP[animCfg.pacing] || PACING_MAP.relaxed;
+
+      const SEGMENTS = [];
+      const JUMP_TIMES = {};
+      let cursor = 0.0;
+      const pushSeg = (seg, dur) => {
+        const start = Number(cursor.toFixed(3));
+        const end = Number((cursor + dur).toFixed(3));
+        SEGMENTS.push(Object.assign({}, seg, { start, end }));
+        cursor = end;
+      };
+
+      pushSeg({ type: "intro", label: L.introLabel, jumpId: 0 }, pace.intro);
+      JUMP_TIMES[0] = 0.0;
+
+      for (let i = 1; i < STOPS.length; i++) {
+        const s = STOPS[i];
+        const isLast = i === LAST_IDX;
+        const shortName = String(s.chip || s.name || `${L.stopLabel} ${i}`).replace(/^\d+\s+/, "");
+        if (isLast) {
+          pushSeg({ type: "drive", from: i - 1, to: i, label: `${L.finalLegLabel} · ${shortName}`, jumpId: i }, pace.finalDrive);
+        } else {
+          pushSeg({ type: "drive", from: i - 1, to: i, label: `${L.legLabel} ${i} · ${shortName}`, jumpId: i }, pace.drive);
+          const chgStart = cursor;
+          const chgLabel = `${L.stopLabel} ${i} · ${s.operator ? String(s.operator).split(" ")[0] : shortName}`;
+          pushSeg({ type: "charge", stop: i, label: chgLabel, jumpId: i }, pace.charge);
+          JUMP_TIMES[i] = Number((chgStart + Math.min(0.6, pace.charge * 0.12)).toFixed(2));
+        }
+      }
+
+      const finaleStart = cursor;
+      const finishName = STOPS[LAST_IDX] ? (STOPS[LAST_IDX].name || L.finishLabel) : L.finishLabel;
+      pushSeg({ type: "finale", label: `${L.summaryLabel} · ${finishName}`, jumpId: LAST_IDX }, pace.finale);
+      JUMP_TIMES[LAST_IDX] = Number((finaleStart + 0.5).toFixed(2));
+      const TOTAL_DURATION = Number(cursor.toFixed(2));
+
+      // Helpers & Formatting
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const smoother = (t) => {
+        const x = clamp(t, 0, 1);
+        return x * x * x * (x * (x * 6 - 15) + 10);
+      };
+
+      function hexToRgb(hex) {
+        const clean = String(hex || "#2563eb").replace("#", "");
+        const n = parseInt(clean.length === 3 ? clean.replace(/(.)/g, "$1$1") : clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      function rgbToHex(r, g, b) {
+        return "#" + ((1 << 24) + (clamp(Math.round(r), 0, 255) << 16) + (clamp(Math.round(g), 0, 255) << 8) + clamp(Math.round(b), 0, 255)).toString(16).slice(1);
+      }
+      function lerpHex(c1, c2, t) {
+        const k = clamp(t, 0, 1);
+        const [r1, g1, b1] = hexToRgb(c1);
+        const [r2, g2, b2] = hexToRgb(c2);
+        return rgbToHex(lerp(r1, r2, k), lerp(g1, g2, k), lerp(b1, b2, k));
+      }
+      function shadeHex(hex, amount) {
+        // amount > 0 lightens towards white, < 0 darkens towards black
+        return amount >= 0 ? lerpHex(hex, "#ffffff", amount) : lerpHex(hex, "#050914", -amount);
+      }
+
+      function fmtNum(n, dec = 0) {
+        const val = Number(n);
+        const safe = Number.isFinite(val) ? val : 0;
+        const parts = safe.toFixed(dec).split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thouSep);
+        return dec > 0 ? parts[0] + decSep + parts[1] : parts[0];
+      }
+      function fmtMoney(n, dec = null) {
+        const d = dec !== null ? dec : (curCfg.decimals != null ? curCfg.decimals : 0);
+        const num = fmtNum(n, d);
+        if (curCfg.position === "prefix") return `${curCfg.symbol}${num}`;
+        return `${num} ${curCfg.symbol}`;
+      }
+      function fmtTemp(t) {
+        const val = Number(t);
+        const safe = Number.isFinite(val) ? val : 0;
+        const s = fmtNum(Math.abs(safe), 1);
+        const sign = safe > 0 ? "+" : (safe < 0 ? "−" : "");
+        return `${sign}${s} ${unitCfg.temp}`;
+      }
+      function fmtDur(min) {
+        const m = Math.max(0, Math.round(Number(min) || 0));
+        const h = Math.floor(m / 60);
+        const mm = String(m % 60).padStart(2, "0");
+        return `${h}:${mm} h`;
+      }
+      function fmtClock(min) {
+        const total = ((Math.round(Number(min) || 0) % 1440) + 1440) % 1440;
+        const h = Math.floor(total / 60);
+        const m = String(total % 60).padStart(2, "0");
+        return `${String(h).padStart(2, "0")}:${m}`;
+      }
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Build Elevation Profile (auto-fallback to stops)
+      const ELEV_PROFILE = (Array.isArray(trip.elevationProfile) && trip.elevationProfile.length >= 2)
+        ? trip.elevationProfile.map((pt) => ({ km: Number(pt.km || 0), elev: Number(pt.elev || 0) }))
+        : STOPS.map((s) => ({ km: Number(s.cumKm || 0), elev: Number(s.elev || 0) }));
+      const rawMaxElev = Math.max(100, ...ELEV_PROFILE.map((p) => p.elev));
+      const elevStep = rawMaxElev <= 400 ? 100 : (rawMaxElev <= 1200 ? 250 : 500);
+      const MAX_ELEV = Math.ceil((rawMaxElev * 1.18) / elevStep) * elevStep;
+      const ELEV_PEAKS = Array.isArray(trip.elevationPeaks) ? trip.elevationPeaks : [];
+
+      function getElevAtKm(km) {
+        if (ELEV_PROFILE.length === 0) return 0;
+        if (km <= ELEV_PROFILE[0].km) return ELEV_PROFILE[0].elev;
+        for (let i = 0; i < ELEV_PROFILE.length - 1; i++) {
+          const a = ELEV_PROFILE[i], b = ELEV_PROFILE[i + 1];
+          if (km >= a.km && km <= b.km) {
+            const span = Math.max(0.0001, b.km - a.km);
+            return lerp(a.elev, b.elev, (km - a.km) / span);
+          }
+        }
+        return ELEV_PROFILE[ELEV_PROFILE.length - 1].elev;
+      }
+
+      // Auto-framed Map Bounds with cos(midLat) aspect preservation
+      const mapCfg = trip.map || {};
+      const lons = STOPS.map((s) => Number(s.lon || 0));
+      const lats = STOPS.map((s) => Number(s.lat || 0));
+      let minLon = mapCfg.bounds ? Number(mapCfg.bounds.minLon) : Math.min(...lons);
+      let maxLon = mapCfg.bounds ? Number(mapCfg.bounds.maxLon) : Math.max(...lons);
+      let minLat = mapCfg.bounds ? Number(mapCfg.bounds.minLat) : Math.min(...lats);
+      let maxLat = mapCfg.bounds ? Number(mapCfg.bounds.maxLat) : Math.max(...lats);
+      if (maxLon - minLon < 0.25) { minLon -= 0.25; maxLon += 0.25; }
+      if (maxLat - minLat < 0.25) { minLat -= 0.25; maxLat += 0.25; }
+      if (!mapCfg.bounds) {
+        const dLon = (maxLon - minLon) * 0.16;
+        const dLat = (maxLat - minLat) * 0.14;
+        minLon -= dLon; maxLon += dLon;
+        minLat -= dLat; maxLat += dLat;
+      }
+      const MID_LAT_COS = Math.max(0.25, Math.cos(((minLat + maxLat) * 0.5 * Math.PI) / 180));
+
+      // Canvas Helpers
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const scrubber = document.getElementById("scrubber");
+      const phaseLabel = document.getElementById("phaseLabel");
+      const chipsRow = document.getElementById("chipsRow");
+      const btnPlay = document.getElementById("btnPlay");
+      const btnRestart = document.getElementById("btnRestart");
+      const btnAspect16 = document.getElementById("btnAspect16");
+      const btnAspect9 = document.getElementById("btnAspect9");
+      const btnMusic = document.getElementById("btnMusic");
+      const btnExport = document.getElementById("btnExport");
+      const btnCancelExport = document.getElementById("btnCancelExport");
+      const speedSelect = document.getElementById("speedSelect");
+      const recStatus = document.getElementById("recStatus");
+      const recStatusText = document.getElementById("recStatusText");
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+      function fillRoundRect(x, y, w, h, r, fill, stroke = null, lw = 1.5) {
+        roundRectPath(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+      }
+      function drawPill(x, y, text, bg, fg, border = null, fontSize = 18, padX = 14, h = 34) {
+        ctx.save();
+        ctx.font = `700 ${fontSize}px ${SANS}`;
+        const tw = ctx.measureText(text).width;
+        const pw = tw + padX * 2;
+        fillRoundRect(x, y, pw, h, h / 2, bg, border, 1.5);
+        ctx.fillStyle = fg;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x + padX, y + h / 2 + 1);
+        ctx.restore();
+        return pw;
+      }
+      function fitText(text, maxW, startSize, minSize, weight, family) {
+        let s = startSize;
+        while (s > minSize) {
+          ctx.font = `${weight} ${s}px ${family}`;
+          if (ctx.measureText(text).width <= maxW) break;
+          s -= 1;
+        }
+        ctx.font = `${weight} ${s}px ${family}`;
+        return s;
+      }
+
+      // Parameterized Vector EV Silhouette (van | suv | sedan | hatchback)
+      function drawVehicleIcon(cx, cy, scale, isCharging, wheelAngle = 0, isParked = false) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        const bodyStyle = String(vehicleCfg.bodyStyle || "suv").toLowerCase();
+        const primary = vehicleCfg.primaryColor || "#2563eb";
+        const roof = vehicleCfg.roofColor || "#f8fafc";
+        const twoTone = Boolean(vehicleCfg.twoTone);
+        const portFront = vehicleCfg.chargePortSide === "front";
+        const glow = isCharging ? "#10b981" : primary;
+
+        let wheelPositions = [-74, 72];
+        let wheelY = 34;
+        let wheelR = 22;
+        let headX = 102, headY = -2;
+        let tailX = -120, tailY = -2;
+        let mirrorX = 48, mirrorY = -12;
+        let splitY = -2;
+        let portX = portFront ? 80 : -106;
+        let portY = 4;
+
+        const bodyPath = () => {
+          ctx.beginPath();
+          if (bodyStyle === "van") {
+            wheelPositions = [-76, 74];
+            wheelR = 23; headX = 92; headY = -6; tailX = -125; tailY = -6; mirrorX = 53; mirrorY = -14; splitY = -3;
+            portX = portFront ? 82 : -109; portY = 2;
+            ctx.moveTo(-112, -46);
+            ctx.lineTo(46, -46);
+            ctx.quadraticCurveTo(64, -44, 102, -10);
+            ctx.quadraticCurveTo(118, -2, 124, 6);
+            ctx.quadraticCurveTo(127, 18, 125, 29);
+            ctx.quadraticCurveTo(122, 36, 114, 36);
+            ctx.lineTo(-112, 36);
+            ctx.quadraticCurveTo(-122, 36, -124, 24);
+            ctx.lineTo(-122, -32);
+            ctx.quadraticCurveTo(-120, -45, -112, -46);
+          } else if (bodyStyle === "sedan") {
+            wheelPositions = [-72, 74];
+            wheelR = 21; headX = 102; headY = 2; tailX = -118; tailY = -2; mirrorX = 36; mirrorY = -8; splitY = 0;
+            portX = portFront ? 82 : -102; portY = 5;
+            ctx.moveTo(-112, -2);
+            ctx.quadraticCurveTo(-102, -14, -76, -16);
+            ctx.lineTo(-48, -36);
+            ctx.quadraticCurveTo(-10, -44, 32, -38);
+            ctx.lineTo(66, -12);
+            ctx.lineTo(106, -4);
+            ctx.quadraticCurveTo(120, 0, 122, 12);
+            ctx.lineTo(120, 28);
+            ctx.quadraticCurveTo(116, 35, 108, 35);
+            ctx.lineTo(-108, 35);
+            ctx.quadraticCurveTo(-118, 35, -120, 22);
+            ctx.lineTo(-118, 8);
+            ctx.quadraticCurveTo(-116, 0, -112, -2);
+          } else if (bodyStyle === "hatchback") {
+            wheelPositions = [-66, 68];
+            wheelR = 21; headX = 96; headY = 0; tailX = -108; tailY = -4; mirrorX = 36; mirrorY = -10; splitY = -2;
+            portX = portFront ? 76 : -94; portY = 4;
+            ctx.moveTo(-98, -40);
+            ctx.lineTo(26, -40);
+            ctx.quadraticCurveTo(46, -38, 68, -12);
+            ctx.lineTo(102, -4);
+            ctx.quadraticCurveTo(114, 0, 115, 12);
+            ctx.lineTo(113, 28);
+            ctx.quadraticCurveTo(109, 35, 102, 35);
+            ctx.lineTo(-96, 35);
+            ctx.quadraticCurveTo(-107, 35, -108, 22);
+            ctx.lineTo(-105, -24);
+            ctx.quadraticCurveTo(-103, -38, -98, -40);
+          } else {
+            // suv (default)
+            wheelPositions = [-74, 74];
+            wheelR = 23; headX = 100; headY = -2; tailX = -118; tailY = -4; mirrorX = 40; mirrorY = -10; splitY = -1;
+            portX = portFront ? 82 : -104; portY = 4;
+            ctx.moveTo(-104, -40);
+            ctx.lineTo(24, -42);
+            ctx.quadraticCurveTo(44, -40, 72, -12);
+            ctx.lineTo(108, -6);
+            ctx.quadraticCurveTo(120, -2, 122, 10);
+            ctx.lineTo(120, 29);
+            ctx.quadraticCurveTo(116, 36, 108, 36);
+            ctx.lineTo(-106, 36);
+            ctx.quadraticCurveTo(-116, 36, -118, 24);
+            ctx.lineTo(-116, -24);
+            ctx.quadraticCurveTo(-112, -38, -104, -40);
+          }
+          ctx.closePath();
+        };
+
+        // Ground shadow & underglow
+        ctx.save();
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = isCharging ? 28 : 20;
+        ctx.fillStyle = isCharging ? "rgba(16,185,129,0.28)" : "rgba(56,189,248,0.16)";
+        ctx.beginPath();
+        ctx.ellipse(0, 56, 134, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Speed ticks & headlights beam while moving
+        if (!isCharging && !isParked) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(56,189,248,0.28)";
+          ctx.lineWidth = 2;
+          ctx.lineCap = "round";
+          const offset = ((wheelAngle * 14) % 44 + 44) % 44;
+          for (let rx = -132; rx <= 132; rx += 44) {
+            const tx = rx - offset;
+            if (tx > -140 && tx < 136) {
+              ctx.beginPath();
+              ctx.moveTo(tx, 60);
+              ctx.lineTo(tx + 18, 60);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          const beam = ctx.createLinearGradient(headX + 18, 2, headX + 100, 14);
+          beam.addColorStop(0, "rgba(224,242,254,0.34)");
+          beam.addColorStop(1, "rgba(56,189,248,0)");
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(headX + 16, headY + 2);
+          ctx.lineTo(headX + 104, headY - 8);
+          ctx.lineTo(headX + 104, headY + 32);
+          ctx.lineTo(headX + 18, headY + 14);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Clipped paintwork
+        ctx.save();
+        bodyPath();
+        ctx.clip();
+
+        const mainGrad = ctx.createLinearGradient(0, twoTone ? -6 : -44, 0, 38);
+        mainGrad.addColorStop(0, shadeHex(primary, 0.24));
+        mainGrad.addColorStop(0.35, primary);
+        mainGrad.addColorStop(0.78, shadeHex(primary, -0.25));
+        mainGrad.addColorStop(1, shadeHex(primary, -0.42));
+        ctx.fillStyle = mainGrad;
+        ctx.fillRect(-132, -52, 268, 96);
+
+        if (twoTone) {
+          const topGrad = ctx.createLinearGradient(0, -48, 0, 12);
+          topGrad.addColorStop(0, shadeHex(roof, 0.12));
+          topGrad.addColorStop(0.65, roof);
+          topGrad.addColorStop(1, shadeHex(roof, -0.08));
+          ctx.fillStyle = topGrad;
+          ctx.beginPath();
+          ctx.moveTo(-132, -52);
+          ctx.lineTo(132, -52);
+          if (bodyStyle === "van") {
+            ctx.lineTo(132, 13);
+            ctx.lineTo(108, 12);
+            ctx.quadraticCurveTo(96, 8, 92, splitY);
+          } else {
+            ctx.lineTo(132, splitY);
+          }
+          ctx.lineTo(-132, splitY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255,255,255,0.6)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-128, splitY + 0.5);
+          ctx.lineTo(bodyStyle === "van" ? 94 : 124, splitY + 0.5);
+          ctx.stroke();
+        } else {
+          // Subtle metallic shoulder reflection
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-114, 14);
+          ctx.lineTo(102, 14);
+          ctx.stroke();
+        }
+
+        // Dark lower rocker sill
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(-132, 30, 268, 10);
+
+        // Front lower air intake
+        ctx.fillStyle = "#0b1322";
+        roundRectPath(96, 18, 26, 12, 4);
+        ctx.fill();
+
+        // Door seams & flush handles
+        ctx.strokeStyle = "rgba(11,19,34,0.34)";
+        ctx.lineWidth = 1.2;
+        const seams = bodyStyle === "van" ? [-48, 2, 56] : [-44, 0, 50];
+        for (const sx of seams) {
+          ctx.beginPath();
+          ctx.moveTo(sx, splitY);
+          ctx.lineTo(sx, 31);
+          ctx.stroke();
+        }
+        fillRoundRect(-14, 4, 11, 3.2, 1.6, "#cbd5e1");
+        fillRoundRect(12, 4, 11, 3.2, 1.6, "#cbd5e1");
+
+        // Illuminated charging flap
+        if (isCharging) {
+          fillRoundRect(portX, portY, 13, 11, 3, "#10b981", "#a7f3d0", 1);
+        }
+
+        // Glasshouse
+        const glassGrad = ctx.createLinearGradient(-96, -40, 82, -6);
+        glassGrad.addColorStop(0, "#0b1322");
+        glassGrad.addColorStop(0.55, "#16243d");
+        glassGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = glassGrad;
+
+        ctx.beginPath();
+        if (bodyStyle === "van") {
+          ctx.moveTo(-98, -38);
+          ctx.lineTo(44, -38);
+          ctx.quadraticCurveTo(58, -36, 94, -8);
+          ctx.lineTo(86, -6);
+          ctx.lineTo(-98, -6);
+        } else if (bodyStyle === "sedan") {
+          ctx.moveTo(-66, -15);
+          ctx.lineTo(-42, -32);
+          ctx.quadraticCurveTo(-8, -38, 28, -33);
+          ctx.lineTo(58, -11);
+          ctx.lineTo(48, -9);
+          ctx.lineTo(-66, -9);
+        } else if (bodyStyle === "hatchback") {
+          ctx.moveTo(-88, -33);
+          ctx.lineTo(24, -33);
+          ctx.quadraticCurveTo(40, -32, 60, -10);
+          ctx.lineTo(52, -7);
+          ctx.lineTo(-88, -7);
+        } else {
+          ctx.moveTo(-94, -33);
+          ctx.lineTo(22, -35);
+          ctx.quadraticCurveTo(38, -33, 64, -10);
+          ctx.lineTo(56, -7);
+          ctx.lineTo(-94, -7);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Diagonal glass glare
+        ctx.fillStyle = "rgba(226,232,240,0.12)";
+        ctx.beginPath();
+        ctx.moveTo(-24, -36); ctx.lineTo(-5, -36); ctx.lineTo(-20, -7); ctx.lineTo(-39, -7); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(18, -36); ctx.lineTo(31, -36); ctx.lineTo(16, -7); ctx.lineTo(4, -7); ctx.closePath(); ctx.fill();
+
+        // Window pillars
+        ctx.fillStyle = "#080f1d";
+        if (bodyStyle === "van") {
+          ctx.fillRect(-50, -39, 5, 34);
+          ctx.fillRect(0, -39, 6, 34);
+          for (const ly of [-33, -25, -17]) {
+            fillRoundRect(-115, ly, 12, 3.6, 1.8, "#1e293b");
+          }
+        } else {
+          ctx.fillRect(-42, -36, 5, 30);
+          ctx.fillRect(0, -36, 5, 30);
+        }
+
+        // LED Headlight & Taillight
+        ctx.save();
+        ctx.shadowColor = "#e0f2fe";
+        ctx.shadowBlur = 10;
+        fillRoundRect(headX, headY, 18, 5, 2.5, "#f8fafc");
+        ctx.restore();
+        fillRoundRect(tailX, tailY, 10, 5, 2, "#ef4444");
+
+        ctx.restore(); // end clip
+
+        // Outer body contour
+        bodyPath();
+        ctx.strokeStyle = isCharging ? "rgba(52,211,153,0.75)" : "rgba(226,232,240,0.42)";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Side mirror
+        fillRoundRect(mirrorX, mirrorY, 10, 6.2, 3, "#0f172a", "#475569", 1);
+
+        // Two-tone 5-spoke aero wheels
+        for (const wx of wheelPositions) {
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, wheelR + 3, Math.PI, 0, false);
+          ctx.fillStyle = "#060b16";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+          ctx.fillStyle = "#0b1120";
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = "#334155";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, wheelR * 0.68, 0, Math.PI * 2);
+          ctx.fillStyle = "#0f172a";
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(wx, wheelY);
+          ctx.rotate(wheelAngle);
+          for (let s = 0; s < 5; s++) {
+            ctx.save();
+            ctx.rotate((s * Math.PI * 2) / 5);
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.moveTo(-2.3, -3.5);
+            ctx.lineTo(2.9, -(wheelR * 0.63));
+            ctx.lineTo(6.0, -(wheelR * 0.56));
+            ctx.lineTo(2.2, -3.2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e293b";
+          ctx.fill();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Pulsing emerald bolt when charging
+        if (isCharging) {
+          ctx.save();
+          ctx.translate(portX + 6, portY - 8);
+          ctx.fillStyle = "#34d399";
+          ctx.shadowColor = "#10b981";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(4, -14);
+          ctx.lineTo(-9, 3);
+          ctx.lineTo(0, 3);
+          ctx.lineTo(-5, 16);
+          ctx.lineTo(9, -3);
+          ctx.lineTo(0, -3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Timeline State Machine
+      function getSegmentAt(t) {
+        const tt = clamp(t, 0, TOTAL_DURATION);
+        for (const seg of SEGMENTS) {
+          if (tt >= seg.start && tt <= seg.end) {
+            return { seg, u: clamp((tt - seg.start) / Math.max(0.001, seg.end - seg.start), 0, 1) };
+          }
+        }
+        return { seg: SEGMENTS[SEGMENTS.length - 1], u: 1 };
+      }
+
+      function getTripState(t) {
+        const { seg, u } = getSegmentAt(t);
+        const first = STOPS[0] || {};
+        const st = {
+          seg,
+          u,
+          mode: seg.type,
+          cumKm: 0,
+          cumMin: 0,
+          cumSpeed: 0,
+          cumCons: 0,
+          legKm: 0,
+          legMin: 0,
+          legSpeed: 0,
+          legCons: 0,
+          tempC: Number(first.tempC || 0),
+          clockMin: Number(first.clockMin || 0),
+          country: first.country || "",
+          runningChgKwh: 0,
+          runningChgMin: 0,
+          runningCost: 0,
+          isCharging: false,
+          chargeProgress: 0,
+          activeStop: null,
+          cardStop: null,
+          cardProgress: 0,
+          mapHighlightId: -1,
+          mapCharging: false,
+          routeProgress: 0,
+          morph: 0
+        };
+
+        if (seg.type === "intro") {
+          st.routeProgress = easeOut(clamp(u / 0.44, 0, 1)) * Math.max(0, LAST_IDX * 0.92);
+          return st;
+        }
+        if (seg.type === "finale") {
+          const last = STOPS[LAST_IDX] || first;
+          Object.assign(st, {
+            cumKm: Number(last.cumKm || 0),
+            cumMin: Number(last.cumMin || 0),
+            cumSpeed: Number(last.cumSpeed || 0),
+            cumCons: Number(last.cumCons || 0),
+            legKm: Number(last.legKm || 0),
+            legMin: Number(last.legMin || 0),
+            legSpeed: Number(last.legSpeed || 0),
+            legCons: Number(last.legCons || 0),
+            tempC: Number(last.tempC || 0),
+            clockMin: Number(last.clockMin || 0),
+            country: last.country || "",
+            runningChgKwh: CUM_KWH_CHG[LAST_IDX] || 0,
+            runningChgMin: CUM_CHG_MIN[LAST_IDX] || 0,
+            runningCost: CUM_COST[LAST_IDX] || 0,
+            routeProgress: LAST_IDX,
+            morph: 1
+          });
+          return st;
+        }
+        if (seg.type === "drive") {
+          const a = STOPS[seg.from];
+          const b = STOPS[seg.to];
+          const hasPrevCharge = seg.from > 0 && Boolean(a.operator || a.chargeKwh > 0);
+          const exitingPrev = hasPrevCharge && u < 0.20;
+          const exitPrev = exitingPrev ? 1 - smoother(u / 0.20) : 0;
+          const driveStart = hasPrevCharge ? 0.18 : 0.04;
+          const driveSpan = hasPrevCharge ? 0.44 : 0.58;
+          const driveU = clamp((u - driveStart) / driveSpan, 0, 1);
+          const e = smoother(driveU);
+
+          st.cumKm = lerp(Number(a.cumKm || 0), Number(b.cumKm || 0), e);
+          st.cumMin = lerp(Number(a.cumMin || 0), Number(b.cumMin || 0), e);
+          st.cumSpeed = seg.from === 0 ? lerp(Number(b.legSpeed || b.cumSpeed || 0) * 0.92, Number(b.cumSpeed || 0), e) : lerp(Number(a.cumSpeed || 0), Number(b.cumSpeed || 0), e);
+          st.cumCons = seg.from === 0 ? lerp(Number(b.cumCons || 0) * 0.98, Number(b.cumCons || 0), e) : lerp(Number(a.cumCons || 0), Number(b.cumCons || 0), e);
+          st.legKm = lerp(0, Number(b.legKm || 0), e);
+          st.legMin = lerp(0, Number(b.legMin || 0), e);
+          st.legSpeed = Number(b.legSpeed || 0);
+          st.legCons = Number(b.legCons || 0);
+          st.tempC = lerp(Number(a.tempC || 0), Number(b.tempC || 0), e);
+          st.clockMin = lerp(Number(a.clockMin || 0) + Number(a.chargeMin || 0), Number(b.clockMin || 0), e);
+          st.country = driveU < 0.45 ? (a.country || "") : (b.country || "");
+          st.runningChgKwh = CUM_KWH_CHG[seg.from] || 0;
+          st.runningChgMin = CUM_CHG_MIN[seg.from] || 0;
+          st.runningCost = CUM_COST[seg.from] || 0;
+          st.routeProgress = seg.from + e;
+          st.activeStop = b;
+
+          if (exitingPrev) {
+            st.cardStop = a;
+            st.cardProgress = 1;
+            st.mapHighlightId = a.id;
+            st.mapCharging = true;
+          } else {
+            st.cardStop = seg.to < LAST_IDX ? b : null;
+            st.cardProgress = 0;
+            st.mapHighlightId = b.id;
+            st.mapCharging = false;
+          }
+
+          const enterNext = seg.to < LAST_IDX && u > 0.80 ? smoother((u - 0.80) / 0.20) : 0;
+          st.morph = Math.max(exitPrev, enterNext);
+          return st;
+        }
+        if (seg.type === "charge") {
+          const s = STOPS[seg.stop];
+          st.chargeProgress = clamp(u / 0.36, 0, 1);
+          const e = smoother(st.chargeProgress);
+          st.isCharging = true;
+          st.activeStop = s;
+          st.cardStop = s;
+          st.cardProgress = st.chargeProgress;
+          st.mapHighlightId = s.id;
+          st.mapCharging = true;
+          st.cumKm = Number(s.cumKm || 0);
+          st.cumMin = Number(s.cumMin || 0);
+          st.cumSpeed = Number(s.cumSpeed || 0);
+          st.cumCons = Number(s.cumCons || 0);
+          st.legKm = Number(s.legKm || 0);
+          st.legMin = Number(s.legMin || 0);
+          st.legSpeed = Number(s.legSpeed || 0);
+          st.legCons = Number(s.legCons || 0);
+          st.tempC = Number(s.tempC || 0);
+          st.clockMin = lerp(Number(s.clockMin || 0), Number(s.clockMin || 0) + Number(s.chargeMin || 0), e);
+          st.country = s.country || "";
+          st.runningChgKwh = lerp(CUM_KWH_CHG[seg.stop - 1] || 0, CUM_KWH_CHG[seg.stop] || 0, e);
+          st.runningChgMin = lerp(CUM_CHG_MIN[seg.stop - 1] || 0, CUM_CHG_MIN[seg.stop] || 0, e);
+          st.runningCost = lerp(CUM_COST[seg.stop - 1] || 0, CUM_COST[seg.stop] || 0, e);
+          st.routeProgress = seg.stop;
+          st.morph = 1;
+          return st;
+        }
+        return st;
+      }
+
+      // Drawing Sections
+      function drawBackground(W, H, accent) {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#050914");
+        g.addColorStop(0.5, "#0b1426");
+        g.addColorStop(1, "#060e1b");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        const r1 = ctx.createRadialGradient(W * 0.2, H * 0.12, 20, W * 0.2, H * 0.12, Math.max(W, H) * 0.52);
+        r1.addColorStop(0, accent + "24");
+        r1.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = r1;
+        ctx.fillRect(0, 0, W, H);
+
+        const r2 = ctx.createRadialGradient(W * 0.85, H * 0.9, 20, W * 0.85, H * 0.9, Math.max(W, H) * 0.45);
+        r2.addColorStop(0, "#10b98118");
+        r2.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = r2;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "rgba(148,163,184,0.055)";
+        for (let gx = 32; gx < W; gx += 48) {
+          for (let gy = 32; gy < H; gy += 48) {
+            ctx.fillRect(gx, gy, 2, 2);
+          }
+        }
+      }
+
+      function drawRouteMap(x, y, w, h, progress, highlightStopIdx, isCharging, pulsePhase) {
+        ctx.save();
+        fillRoundRect(x, y, w, h, 18, "#091324", "rgba(56,189,248,0.25)", 1.5);
+        roundRectPath(x, y, w, h, 18);
+        ctx.clip();
+
+        const padX = Math.max(36, w * 0.085);
+        const padY = Math.max(34, h * 0.09);
+        const innerW = w - padX * 2;
+        const innerH = h - padY * 2;
+        const spanLonScaled = Math.max(0.0001, (maxLon - minLon) * MID_LAT_COS);
+        const spanLat = Math.max(0.0001, maxLat - minLat);
+        const scale = Math.min(innerW / spanLonScaled, innerH / spanLat);
+        const drawW = spanLonScaled * scale;
+        const drawH = spanLat * scale;
+        const ox = x + padX + (innerW - drawW) / 2;
+        const oy = y + padY + (innerH - drawH) / 2;
+
+        const proj = (lon, lat) => [
+          ox + ((lon - minLon) * MID_LAT_COS) * scale,
+          oy + (maxLat - lat) * scale
+        ];
+
+        // Optional water polygons
+        if (Array.isArray(mapCfg.waterPolygons)) {
+          for (const poly of mapCfg.waterPolygons) {
+            if (!Array.isArray(poly) || poly.length < 3) continue;
+            ctx.beginPath();
+            poly.forEach(([lon, lat], i) => {
+              const [px, py] = proj(lon, lat);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+            ctx.fillStyle = "rgba(14,116,144,0.22)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(56,189,248,0.34)";
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+
+        // Optional dashed borders
+        if (Array.isArray(mapCfg.borders)) {
+          ctx.save();
+          ctx.setLineDash([7, 7]);
+          ctx.strokeStyle = "rgba(148,163,184,0.24)";
+          ctx.lineWidth = 1.6;
+          for (const border of mapCfg.borders) {
+            if (!Array.isArray(border) || border.length < 2) continue;
+            ctx.beginPath();
+            border.forEach(([lon, lat], i) => {
+              const [px, py] = proj(lon, lat);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Optional region labels
+        if (Array.isArray(mapCfg.regionLabels)) {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (const lbl of mapCfg.regionLabels) {
+            const [px, py] = proj(lbl.lon, lbl.lat);
+            ctx.fillStyle = lbl.sea ? "rgba(56,189,248,0.4)" : "rgba(148,163,184,0.28)";
+            ctx.font = lbl.sea ? `700 16px ${MONO}` : `800 20px ${SANS}`;
+            ctx.fillText(lbl.text, px, py);
+          }
+        }
+
+        // Full planned route (dashed)
+        ctx.save();
+        ctx.beginPath();
+        STOPS.forEach((st, i) => {
+          const [px, py] = proj(st.lon, st.lat);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = "rgba(148,163,184,0.34)";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 8]);
+        ctx.stroke();
+        ctx.restore();
+
+        // Completed active route
+        const fullIdx = Math.floor(clamp(progress, 0, LAST_IDX));
+        const frac = clamp(progress, 0, LAST_IDX) - fullIdx;
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= Math.min(fullIdx, LAST_IDX); i++) {
+          const [px, py] = proj(STOPS[i].lon, STOPS[i].lat);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        let curPos = proj(STOPS[Math.min(fullIdx, LAST_IDX)].lon, STOPS[Math.min(fullIdx, LAST_IDX)].lat);
+        if (fullIdx < LAST_IDX && frac > 0) {
+          const a = STOPS[fullIdx], b = STOPS[fullIdx + 1];
+          curPos = proj(lerp(a.lon, b.lon, frac), lerp(a.lat, b.lat, frac));
+          ctx.lineTo(curPos[0], curPos[1]);
+        }
+        ctx.shadowColor = isCharging ? "#10b981" : "#38bdf8";
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = isCharging ? "#34d399" : "#38bdf8";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        ctx.restore();
+
+        // Stop dots & smart-aligned labels
+        STOPS.forEach((st, i) => {
+          const [px, py] = proj(st.lon, st.lat);
+          const visited = progress >= i - 0.01;
+          const isCurrent = highlightStopIdx === st.id;
+          ctx.beginPath();
+          ctx.arc(px, py, isCurrent ? 9 : 6, 0, Math.PI * 2);
+          ctx.fillStyle = visited ? (i === 0 || i === LAST_IDX ? "#38bdf8" : "#10b981") : "#334155";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = visited ? "#f8fafc" : "#64748b";
+          ctx.stroke();
+
+          if (i === 0 || i === LAST_IDX || isCurrent) {
+            ctx.font = `700 18px ${SANS}`;
+            const label = String(st.shortName || st.name || "").split("—")[0].trim().slice(0, 20);
+            const rightSide = px > x + w * 0.62;
+            ctx.textAlign = rightSide ? "right" : "left";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = "rgba(6,11,22,0.88)";
+            ctx.strokeText(label, px + (rightSide ? -15 : 15), py);
+            ctx.fillStyle = isCurrent ? "#ffffff" : "#cbd5e1";
+            ctx.fillText(label, px + (rightSide ? -15 : 15), py);
+          }
+        });
+
+        // Pulsing live position dot
+        const pulse = 9 + Math.sin(pulsePhase * 6) * 5;
+        ctx.beginPath();
+        ctx.arc(curPos[0], curPos[1], pulse + 6, 0, Math.PI * 2);
+        ctx.fillStyle = isCharging ? "rgba(16,185,129,0.28)" : "rgba(56,189,248,0.28)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(curPos[0], curPos[1], 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = isCharging ? "#10b981" : "#38bdf8";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawElevationProfile(x, y, w, h, currentKm, isCharging, compact = false) {
+        ctx.save();
+        fillRoundRect(x, y, w, h, compact ? 14 : 18, "#091324", "rgba(148,163,184,0.22)", 1.5);
+
+        const padL = compact ? 18 : 24;
+        const padR = compact ? 18 : 24;
+        const padT = compact ? 36 : 44;
+        const padB = compact ? 18 : 24;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+
+        const ex = (km) => x + padL + (clamp(km, 0, TOTAL_DIST) / TOTAL_DIST) * pw;
+        const ey = (el) => y + padT + ph - (clamp(el, 0, MAX_ELEV) / MAX_ELEV) * ph;
+
+        ctx.font = `700 ${compact ? 16 : 18}px ${SANS}`;
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(L.elevationCaps, x + padL, y + (compact ? 20 : 24));
+
+        const curElev = Math.round(getElevAtKm(currentKm));
+        ctx.font = `700 ${compact ? 18 : 20}px ${MONO}`;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.textAlign = "right";
+        ctx.fillText(`${fmtNum(curElev, 0)} ${unitCfg.elevation}`, x + w - padR, y + (compact ? 20 : 24));
+
+        ctx.strokeStyle = "rgba(148,163,184,0.12)";
+        ctx.lineWidth = 1;
+        for (const m of [0, MAX_ELEV * 0.5, MAX_ELEV]) {
+          const gy = ey(m);
+          ctx.beginPath();
+          ctx.moveTo(x + padL, gy);
+          ctx.lineTo(x + w - padR, gy);
+          ctx.stroke();
+        }
+
+        // Background profile
+        ctx.beginPath();
+        ctx.moveTo(ex(0), ey(0));
+        for (const pt of ELEV_PROFILE) ctx.lineTo(ex(pt.km), ey(pt.elev));
+        ctx.lineTo(ex(TOTAL_DIST), ey(0));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(148,163,184,0.11)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ELEV_PROFILE.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(ex(pt.km), ey(pt.elev));
+          else ctx.lineTo(ex(pt.km), ey(pt.elev));
+        });
+        ctx.strokeStyle = "rgba(148,163,184,0.34)";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Active completed portion
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + padL, y, Math.max(0, ex(currentKm) - (x + padL)), h);
+        ctx.clip();
+
+        const fgGrad = ctx.createLinearGradient(0, y + padT, 0, y + padT + ph);
+        fgGrad.addColorStop(0, isCharging ? "rgba(16,185,129,0.45)" : "rgba(56,189,248,0.42)");
+        fgGrad.addColorStop(1, "rgba(16,185,129,0.03)");
+
+        ctx.beginPath();
+        ctx.moveTo(ex(0), ey(0));
+        for (const pt of ELEV_PROFILE) ctx.lineTo(ex(pt.km), ey(pt.elev));
+        ctx.lineTo(ex(TOTAL_DIST), ey(0));
+        ctx.closePath();
+        ctx.fillStyle = fgGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ELEV_PROFILE.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(ex(pt.km), ey(pt.elev));
+          else ctx.lineTo(ex(pt.km), ey(pt.elev));
+        });
+        ctx.strokeStyle = isCharging ? "#34d399" : "#38bdf8";
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Optional peak callouts
+        ctx.font = `700 ${compact ? 13 : 15}px ${SANS}`;
+        ctx.fillStyle = "#fbbf24";
+        ctx.textAlign = "center";
+        for (const pk of ELEV_PEAKS) {
+          const text = compact && pk.shortLabel ? pk.shortLabel : pk.label;
+          if (!text) continue;
+          ctx.fillText(text, ex(pk.km), Math.max(y + padT + 6, ey(pk.elev) - 10));
+        }
+
+        const mx = ex(currentKm);
+        const my = ey(curElev);
+        ctx.beginPath();
+        ctx.arc(mx, my, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = isCharging ? "#10b981" : "#38bdf8";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawStopCard(x, y, w, h, stop, progress, isPortrait) {
+        fillRoundRect(x, y, w, h, 20, "rgba(11,22,40,0.96)", "rgba(16,185,129,0.44)", 2);
+        const pad = isPortrait ? 24 : 28;
+        let cy = y + pad;
+        const innerW = w - pad * 2;
+
+        const pw = drawPill(x + pad, cy, stop.operator || L.finishLabel, "rgba(16,185,129,0.18)", "#6ee7b7", "rgba(16,185,129,0.5)", 17, 13, 34);
+        if (stop.estBadge) {
+          drawPill(x + pad + pw + 8, cy, stop.estBadge, "rgba(245,158,11,0.18)", "#fcd34d", "rgba(245,158,11,0.55)", 15, 11, 34);
+        } else if (stop.powerTag) {
+          drawPill(x + pad + pw + 8, cy, stop.powerTag, "rgba(56,189,248,0.16)", "#7dd3fc", "rgba(56,189,248,0.45)", 16, 12, 34);
+        }
+
+        cy += 54;
+        const title = `${L.stopLabel} ${stop.id} · ${stop.name}`;
+        fitText(title, innerW, isPortrait ? 28 : 30, 20, "800", SANS);
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(title, x + pad, cy);
+
+        cy += 30;
+        ctx.font = `600 18px ${SANS}`;
+        ctx.fillStyle = "#94a3b8";
+        const meta = [stop.city, stop.timeStr, fmtTemp(stop.tempC)].filter(Boolean).join("  •  ");
+        fitText(meta, innerW, 18, 13, "600", SANS);
+        ctx.fillText(meta, x + pad, cy);
+
+        cy += 32;
+        const barH = 24;
+        const p = smoother(progress);
+        fillRoundRect(x + pad, cy, innerW, barH, 12, "rgba(148,163,184,0.16)");
+        const fillW = Math.max(barH, clamp((Number(stop.chargeKwh || 0) * p) / MAX_REF_KWH, 0, 1) * innerW);
+        const bgGrad = ctx.createLinearGradient(x + pad, 0, x + pad + innerW, 0);
+        bgGrad.addColorStop(0, "#059669");
+        bgGrad.addColorStop(1, "#34d399");
+        fillRoundRect(x + pad, cy, fillW, barH, 12, bgGrad);
+
+        cy += 42;
+        ctx.font = `800 24px ${MONO}`;
+        ctx.fillStyle = "#6ee7b7";
+        ctx.textAlign = "left";
+        ctx.fillText(`+${fmtNum(Number(stop.chargeKwh || 0) * p, 2)} kWh`, x + pad, cy);
+        ctx.font = `600 18px ${MONO}`;
+        ctx.fillStyle = "#cbd5e1";
+        ctx.textAlign = "right";
+        const rightParts = [];
+        if (stop.chargeMin) {
+          rightParts.push(`${stop.chargeMinEst ? "~" : ""}${stop.chargeMin} min${stop.chargeMinEst ? ` (${L.estTag})` : ""}`);
+        }
+        if (stop.avgKw) rightParts.push(`${stop.avgKw} kW`);
+        const rightMeta = rightParts.length ? rightParts.join(" · ") : (stop.powerTag || "");
+        ctx.fillText(rightMeta, x + w - pad, cy);
+
+        cy += 28;
+        const gap = 14;
+        const tileW = (innerW - gap) / 2;
+        const tileH = isPortrait ? 92 : 102;
+
+        fillRoundRect(x + pad, cy, tileW, tileH, 14, "rgba(15,23,42,0.9)", "rgba(148,163,184,0.22)", 1);
+        ctx.textAlign = "left";
+        ctx.font = `700 15px ${SANS}`;
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(L.costCaps, x + pad + 16, cy + 25);
+        const costTxt = fmtMoney(stop.cost || 0);
+        fitText(costTxt, tileW - 28, 30, 20, "800", MONO);
+        ctx.fillStyle = stop.estBadge ? "#fcd34d" : "#f8fafc";
+        ctx.fillText(costTxt, x + pad + 16, cy + 59);
+        ctx.font = `600 15px ${MONO}`;
+        ctx.fillStyle = "#94a3b8";
+        const costSub = stop.altCostText || (stop.operator || "");
+        fitText(costSub, tileW - 28, 15, 12, "600", MONO);
+        ctx.fillText(costSub, x + pad + 16, cy + 84);
+
+        const tx2 = x + pad + tileW + gap;
+        fillRoundRect(tx2, cy, tileW, tileH, 14, "rgba(15,23,42,0.9)", "rgba(56,189,248,0.28)", 1);
+        ctx.font = `700 15px ${SANS}`;
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillText(L.legArrivalCaps, tx2 + 16, cy + 25);
+        ctx.font = `800 30px ${MONO}`;
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`${fmtNum(stop.legCons || 0, 1)}`, tx2 + 16, cy + 59);
+        ctx.font = `600 15px ${SANS}`;
+        ctx.fillStyle = "#94a3b8";
+        const legSubTxt = `${fmtNum(stop.legKm || 0, 0)} ${unitCfg.distance} · ${fmtDur(stop.legMin || 0)}`;
+        fitText(legSubTxt, tileW - 28, 15, 12, "600", SANS);
+        ctx.fillText(legSubTxt, tx2 + 16, cy + 84);
+
+        cy += tileH + 14;
+        const botH = y + h - pad - cy;
+        if (botH >= 64) {
+          fillRoundRect(x + pad, cy, innerW, botH, 14, "rgba(7,13,25,0.85)", "rgba(148,163,184,0.2)", 1);
+          ctx.textAlign = "left";
+          ctx.font = `700 15px ${SANS}`;
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(L.sinceStartCaps, x + pad + 16, cy + 24);
+          const cumLine = `${L.driveLabel} ${fmtDur(stop.cumMin || 0)} · ${L.chargeShort} ~${fmtDur(CUM_CHG_MIN[stop.id] || 0)} · ${fmtNum(stop.cumKm || 0, 0)} ${unitCfg.distance}`;
+          fitText(cumLine, innerW - 32, 19, 14, "700", MONO);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillText(cumLine, x + pad + 16, cy + 52);
+
+          if (botH >= 96) {
+            const paidLine = `${L.paidSoFar}: ${fmtMoney(CUM_COST[stop.id] || 0)} (${fmtNum(CUM_KWH_CHG[stop.id] || 0, 1)} kWh)`;
+            fitText(paidLine, innerW - 32, 17, 13, "700", MONO);
+            ctx.fillStyle = "#fcd34d";
+            ctx.fillText(paidLine, x + pad + 16, cy + 80);
+          }
+          if (botH >= 134 && stop.note) {
+            fitText(stop.note, innerW - 32, 15, 12, "600", SANS);
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(stop.note, x + pad + 16, cy + 114);
+          }
+        }
+      }
+
+      function drawCompactBar(x, y, w, h, st, isPortrait) {
+        fillRoundRect(x, y, w, h, 16, "rgba(10,19,36,0.96)", st.isCharging ? "rgba(16,185,129,0.48)" : "rgba(56,189,248,0.4)", 1.8);
+        const cy = y + h / 2;
+        ctx.textBaseline = "middle";
+
+        if (isPortrait) {
+          ctx.textAlign = "left";
+          ctx.font = `800 22px ${MONO}`;
+          ctx.fillStyle = st.isCharging ? "#34d399" : "#38bdf8";
+          ctx.fillText(`${fmtNum(Math.round(st.cumKm), 0)} / ${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance}`, x + 22, cy - 16);
+          ctx.font = `700 18px ${MONO}`;
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(`${fmtNum(st.cumCons, 1)} ${unitCfg.consumption} · ${fmtTemp(st.tempC)}`, x + 22, cy + 16);
+          ctx.textAlign = "right";
+          ctx.font = `800 22px ${MONO}`;
+          ctx.fillStyle = "#fcd34d";
+          ctx.fillText(fmtMoney(st.runningCost, 0), x + w - 22, cy - 16);
+          ctx.font = `700 18px ${MONO}`;
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(`${st.country ? st.country + " · " : ""}${fmtClock(st.clockMin)}`, x + w - 22, cy + 16);
+          return;
+        }
+
+        ctx.textAlign = "left";
+        const distTxt = `${fmtNum(Math.round(st.cumKm), 0)} / ${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance}`;
+        fitText(distTxt, 250, 24, 18, "800", MONO);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(distTxt, x + 24, cy);
+
+        const bx = x + 286, bw = 152;
+        fillRoundRect(bx, cy - 9, bw, 18, 9, "rgba(148,163,184,0.2)");
+        fillRoundRect(bx, cy - 9, Math.max(18, clamp(st.cumKm / TOTAL_DIST, 0, 1) * bw), 18, 9, st.isCharging ? "#10b981" : "#38bdf8");
+
+        ctx.font = `700 20px ${MONO}`;
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(`${fmtNum(st.cumCons, 1)} ${unitCfg.consumption}`, x + 464, cy);
+
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillText(`${st.country ? st.country + " · " : ""}${fmtTemp(st.tempC)}`, x + 716, cy);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(fmtClock(st.clockMin), x + 908, cy);
+
+        ctx.textAlign = "right";
+        ctx.font = `800 24px ${MONO}`;
+        ctx.fillStyle = "#fcd34d";
+        ctx.fillText(fmtMoney(st.runningCost, 0), x + w - 24, cy);
+      }
+
+      function drawFullCockpit(x, y, w, h, st, isPortrait) {
+        fillRoundRect(x, y, w, h, 30, "rgba(9,17,33,0.96)", "rgba(56,189,248,0.34)", 2);
+        const pad = isPortrait ? 30 : 42;
+        const innerW = w - pad * 2;
+
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+        ctx.font = `700 ${isPortrait ? 22 : 24}px ${MONO}`;
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(fmtClock(st.clockMin), x + pad, y + 46);
+
+        const pillTxt = `${st.country ? st.country + " · " : ""}${fmtTemp(st.tempC)}`;
+        drawPill(x + pad + (isPortrait ? 92 : 106), y + 29, pillTxt, "rgba(56,189,248,0.16)", "#7dd3fc", "rgba(56,189,248,0.42)", 17, 13, 34);
+
+        if (!isPortrait) {
+          ctx.textAlign = "right";
+          ctx.font = `700 19px ${SANS}`;
+          ctx.fillStyle = "#94a3b8";
+          const nextName = st.activeStop ? `${L.directionTo}: ${st.activeStop.name}${st.activeStop.country ? " (" + st.activeStop.country + ")" : ""}` : vehicleCfg.name;
+          const statusPrefix = vehicleCfg.cabinStatusText ? `${vehicleCfg.cabinStatusText}  •  ` : "";
+          const statusLine = `${statusPrefix}${nextName}`;
+          fitText(statusLine, innerW * 0.56, 19, 14, "700", SANS);
+          ctx.fillText(statusLine, x + w - pad, y + 46);
+        }
+
+        const barG = ctx.createLinearGradient(x + pad, 0, x + w - pad, 0);
+        barG.addColorStop(0, "#38bdf8");
+        barG.addColorStop(0.5, "#0ea5e9");
+        barG.addColorStop(1, "#10b981");
+        ctx.fillStyle = barG;
+        ctx.fillRect(x + pad, y + 76, innerW, 2.5);
+
+        const wheelAngle = st.isCharging ? 0 : st.cumKm * 0.65;
+        if (isPortrait) {
+          drawVehicleIcon(x + w / 2, y + 168, 1.15, st.isCharging, wheelAngle);
+          ctx.textAlign = "center";
+          ctx.font = `800 58px ${MONO}`;
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(`${fmtNum(Math.round(st.cumKm), 0)} ${unitCfg.distance}`, x + w / 2, y + 278);
+          ctx.font = `700 21px ${SANS}`;
+          ctx.fillStyle = "#7dd3fc";
+          const destLine = st.activeStop ? `→ ${st.activeStop.name}${st.activeStop.country ? ", " + st.activeStop.country : ""}` : (trip.title || "");
+          fitText(destLine, innerW, 21, 15, "700", SANS);
+          ctx.fillText(destLine, x + w / 2, y + 322);
+
+          const py = y + 356;
+          fillRoundRect(x + pad, py, innerW, 22, 11, "rgba(148,163,184,0.16)");
+          fillRoundRect(x + pad, py, Math.max(22, clamp(st.cumKm / TOTAL_DIST, 0, 1) * innerW), 22, 11, "#38bdf8");
+
+          const c1y = py + 44, ch = 178;
+          fillRoundRect(x + pad, c1y, innerW, ch, 20, "rgba(15,23,42,0.88)", "rgba(56,189,248,0.3)", 1.5);
+          ctx.textAlign = "left";
+          ctx.font = `800 18px ${SANS}`;
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillText(L.sinceChargingCaps, x + pad + 24, c1y + 34);
+          const legHead9 = `${fmtNum(Math.round(st.legKm), 0)} ${unitCfg.distance} · ${fmtDur(st.legMin)}`;
+          fitText(legHead9, innerW - 48, 38, 24, "800", MONO);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(legHead9, x + pad + 24, c1y + 92);
+          ctx.font = `700 22px ${MONO}`;
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(`${fmtNum(st.legCons, 1)} ${unitCfg.consumption}  ·  ${Math.round(st.legSpeed)} ${unitCfg.speed}`, x + pad + 24, c1y + 140);
+
+          const c2y = c1y + ch + 18;
+          fillRoundRect(x + pad, c2y, innerW, ch, 20, "rgba(15,23,42,0.88)", "rgba(16,185,129,0.3)", 1.5);
+          ctx.font = `800 18px ${SANS}`;
+          ctx.fillStyle = "#34d399";
+          ctx.fillText(L.sinceStartCaps, x + pad + 24, c2y + 34);
+          const cumTime9 = `${L.driveLabel} ${fmtDur(st.cumMin)} · ${L.chargeShort} ${st.runningChgMin > 0 ? "~" + fmtDur(st.runningChgMin) : "0:00 h"}`;
+          fitText(cumTime9, innerW - 48, 30, 19, "800", MONO);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(cumTime9, x + pad + 24, c2y + 92);
+          ctx.font = `700 22px ${MONO}`;
+          ctx.fillStyle = "#fcd34d";
+          ctx.fillText(`${fmtMoney(st.runningCost, 0)}  ·  ${fmtNum(st.cumCons, 1)} ${unitCfg.consumption}`, x + pad + 24, c2y + 140);
+
+          const elevY = c2y + ch + 22;
+          drawElevationProfile(x + pad, elevY, innerW, y + h - pad - elevY, st.cumKm, false, true);
+          return;
+        }
+
+        // 16:9 cockpit
+        drawVehicleIcon(x + w / 2, y + 174, 1.28, st.isCharging, wheelAngle);
+
+        ctx.textAlign = "left";
+        ctx.font = `800 72px ${MONO}`;
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`${fmtNum(Math.round(st.cumKm), 0)}`, x + pad, y + 168);
+        ctx.font = `700 24px ${SANS}`;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText(`${unitCfg.distance} ${L.ofTotal} ${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance}`, x + pad, y + 216);
+
+        ctx.textAlign = "right";
+        ctx.font = `800 58px ${MONO}`;
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`${Math.round(st.legSpeed)}`, x + w - pad, y + 164);
+        ctx.font = `700 21px ${SANS}`;
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(`${unitCfg.speed} ${L.avgLegSpeed}`, x + w - pad, y + 212);
+
+        const barY = y + 266;
+        fillRoundRect(x + pad, barY, innerW, 20, 10, "rgba(148,163,184,0.16)");
+        const progG = ctx.createLinearGradient(x + pad, 0, x + pad + innerW, 0);
+        progG.addColorStop(0, "#0284c7");
+        progG.addColorStop(1, "#10b981");
+        fillRoundRect(x + pad, barY, Math.max(20, clamp(st.cumKm / TOTAL_DIST, 0, 1) * innerW), 20, 10, progG);
+
+        const py = barY + 42;
+        const ph = 158;
+        const gap = 22;
+        const pw = (innerW - gap) / 2;
+
+        fillRoundRect(x + pad, py, pw, ph, 18, "rgba(15,23,42,0.88)", "rgba(56,189,248,0.3)", 1.5);
+        ctx.textAlign = "left";
+        ctx.font = `800 18px ${SANS}`;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText(L.sinceChargingCaps, x + pad + 26, py + 32);
+        const legHead16 = `${fmtNum(Math.round(st.legKm), 0)} ${unitCfg.distance}  ·  ${fmtDur(st.legMin)}`;
+        fitText(legHead16, pw - 52, 40, 24, "800", MONO);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(legHead16, x + pad + 26, py + 84);
+        ctx.font = `700 22px ${MONO}`;
+        ctx.fillStyle = "#cbd5e1";
+        fitText(`${fmtNum(st.legCons, 1)} ${unitCfg.consumption}  ·  ${Math.round(st.legSpeed)} ${unitCfg.speed}`, pw - 52, 22, 16, "700", MONO);
+        ctx.fillText(`${fmtNum(st.legCons, 1)} ${unitCfg.consumption}  ·  ${Math.round(st.legSpeed)} ${unitCfg.speed}`, x + pad + 26, py + 128);
+
+        const rx = x + pad + pw + gap;
+        fillRoundRect(rx, py, pw, ph, 18, "rgba(15,23,42,0.88)", "rgba(16,185,129,0.3)", 1.5);
+        ctx.font = `800 18px ${SANS}`;
+        ctx.fillStyle = "#34d399";
+        ctx.fillText(L.sinceStartCaps, rx + 26, py + 32);
+        const cumTime16 = `${L.driveLabel} ${fmtDur(st.cumMin)}  ·  ${L.chargeShort} ${st.runningChgMin > 0 ? "~" + fmtDur(st.runningChgMin) : "0:00 h"}`;
+        fitText(cumTime16, pw - 52, 32, 19, "800", MONO);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(cumTime16, rx + 26, py + 84);
+        ctx.font = `700 22px ${MONO}`;
+        ctx.fillStyle = "#fcd34d";
+        const cumBot16 = `${fmtMoney(st.runningCost, 0)}  ·  ${fmtNum(st.cumCons, 1)} ${unitCfg.consumption}`;
+        fitText(cumBot16, pw - 52, 22, 16, "700", MONO);
+        ctx.fillText(cumBot16, rx + 26, py + 128);
+
+        const elevY = py + ph + 20;
+        drawElevationProfile(x + pad, elevY, innerW, y + h - pad - elevY, st.cumKm, false, true);
+      }
+
+      function drawIntro(W, H, st, isPortrait) {
+        const originLabel = trip.originLabel || (STOPS[0] && STOPS[0].name) || L.startLabel;
+        const destLabel = trip.destinationLabel || (STOPS[LAST_IDX] && STOPS[LAST_IDX].name) || L.finishLabel;
+        const badgeText = `${String(vehicleCfg.name).toUpperCase()} • ${trip.displayDate || trip.date || ""}`;
+        const chgStopsCount = Number(summary.chargingStopsCount != null ? summary.chargingStopsCount : Math.max(0, STOPS.length - 2));
+
+        if (isPortrait) {
+          drawPill(40, 56, badgeText, "rgba(56,189,248,0.16)", "#7dd3fc", "rgba(56,189,248,0.45)", 17, 14, 38);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          fitText(`${originLabel} →`, 370, 52, 30, "800", SANS);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(`${originLabel} →`, 40, 118);
+          fitText(destLabel, 370, 52, 30, "800", SANS);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillText(destLabel, 40, 182);
+          drawVehicleIcon(540, 200, 0.85, false, 0, true);
+          ctx.font = `600 22px ${SANS}`;
+          ctx.fillStyle = "#cbd5e1";
+          fitText(trip.subtitle || "", W - 80, 22, 16, "600", SANS);
+          ctx.fillText(trip.subtitle || "", 40, 260);
+          drawRouteMap(40, 326, W - 80, 620, st.routeProgress, -1, false, st.u * 4);
+
+          fillRoundRect(40, 974, W - 80, 116, 18, "rgba(16,185,129,0.14)", "rgba(16,185,129,0.45)", 1.5);
+          ctx.font = `700 19px ${SANS}`;
+          ctx.fillStyle = "#6ee7b7";
+          const etaTop = trip.etaCalloutTitle || `${STOPS[0].timeStr || ""} → ${STOPS[LAST_IDX].timeStr || ""}`;
+          fitText(etaTop, W - 132, 19, 14, "700", SANS);
+          ctx.fillText(etaTop, 66, 1004);
+          const etaBot = trip.etaCalloutValue || `${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance} · ${fmtDur(summary.elapsedMin || 0)}`;
+          fitText(etaBot, W - 132, 23, 15, "800", MONO);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(etaBot, 66, 1044);
+
+          fillRoundRect(40, 1114, W - 80, 114, 18, "rgba(15,23,42,0.88)", "rgba(148,163,184,0.22)", 1.5);
+          const cols = [
+            { l: L.distanceCaps, v: `${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance}` },
+            { l: L.stopsCaps, v: `${chgStopsCount} DC` },
+            { l: L.costCaps, v: fmtMoney(summary.totalCost || 0, 0) }
+          ];
+          cols.forEach((c, i) => {
+            const cx = 66 + i * 212;
+            ctx.font = `700 15px ${SANS}`;
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(c.l, cx, 1138);
+            fitText(c.v, 192, 26, 18, "800", MONO);
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillText(c.v, cx, 1172);
+          });
+          return;
+        }
+
+        // 16:9 Intro
+        drawRouteMap(620, 56, 608, 608, st.routeProgress, -1, false, st.u * 4);
+        drawPill(54, 78, badgeText, "rgba(56,189,248,0.16)", "#7dd3fc", "rgba(56,189,248,0.45)", 17, 15, 38);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        fitText(`${originLabel} →`, 315, 58, 34, "800", SANS);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`${originLabel} →`, 54, 148);
+        fitText(destLabel, 315, 58, 34, "800", SANS);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText(destLabel, 54, 218);
+        drawVehicleIcon(475, 224, 0.72, false, 0, true);
+
+        fitText(trip.subtitle || "", 520, 25, 17, "600", SANS);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(trip.subtitle || "", 54, 304);
+        if (trip.countriesLine) {
+          ctx.font = `700 20px ${MONO}`;
+          ctx.fillStyle = "#6ee7b7";
+          fitText(trip.countriesLine, 520, 20, 15, "700", MONO);
+          ctx.fillText(trip.countriesLine, 54, 350);
+        }
+
+        fillRoundRect(54, 412, 520, 96, 16, "rgba(16,185,129,0.14)", "rgba(16,185,129,0.45)", 1.5);
+        const etaTop16 = trip.etaCalloutTitle || `${STOPS[0].timeStr || ""} → ${STOPS[LAST_IDX].timeStr || ""}`;
+        fitText(etaTop16, 472, 18, 14, "700", SANS);
+        ctx.fillStyle = "#6ee7b7";
+        ctx.fillText(etaTop16, 78, 434);
+        const etaBot16 = trip.etaCalloutValue || `${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance} · ${fmtDur(summary.elapsedMin || 0)}`;
+        fitText(etaBot16, 472, 22, 15, "800", MONO);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(etaBot16, 78, 466);
+
+        fillRoundRect(54, 532, 520, 118, 18, "rgba(15,23,42,0.88)", "rgba(148,163,184,0.22)", 1.5);
+        const items = [
+          { lbl: L.distanceCaps, val: `${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance}` },
+          { lbl: L.stopsCaps, val: `${chgStopsCount} DC` },
+          { lbl: L.chargedCaps, val: `${fmtNum(summary.totalChargeKwh || 0, 0)} kWh` }
+        ];
+        items.forEach((it, idx) => {
+          const ix = 78 + idx * 170;
+          ctx.font = `700 15px ${SANS}`;
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(it.lbl, ix, 558);
+          fitText(it.val, 156, 26, 18, "800", MONO);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(it.val, ix, 594);
+        });
+      }
+
+      function drawFinale(W, H, st, isPortrait) {
+        const last = STOPS[LAST_IDX] || {};
+        const elapsedMin = Math.max(1, Number(summary.elapsedMin || 0));
+        const pureDriveMin = Math.max(0, Number(summary.pureDriveMin != null ? summary.pureDriveMin : (elapsedMin - Number(summary.totalChargeMin || 0))));
+        const ridePct = clamp(pureDriveMin / elapsedMin, 0.05, 1.0);
+        const ridePctInt = Math.round(ridePct * 100);
+        const chgPctInt = Math.max(0, 100 - ridePctInt);
+        const chgCount = Number(summary.chargingStopsCount || 0);
+        const homeAdj = summary.homeAdjustedCost != null ? ` (${L.withHomeWord} ~${fmtMoney(summary.homeAdjustedCost, 0)})` : "";
+        const pillText = `${L.finishLabel.toUpperCase()} · ${String(last.name || "").toUpperCase()} · ${last.timeStr || ""}`;
+        const tiles = [
+          { lbl: L.distanceCaps, val: `${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance}`, sub: `${STOPS[0].timeStr || ""} → ${last.timeStr || ""} (${fmtDur(elapsedMin)})`, col: "#38bdf8" },
+          { lbl: L.rideChargeCaps, val: fmtDur(summary.onboardDriveMin || last.cumMin || pureDriveMin), sub: `${L.chargingWord} ~${fmtDur(summary.totalChargeMin || 0)} (${chgCount}×)`, col: "#e2e8f0" },
+          { lbl: L.consChargedCaps, val: `${fmtNum(summary.avgCons || last.cumCons || 0, 1)} kWh`, sub: `${fmtNum(summary.totalChargeKwh || 0, 1)} kWh ${L.publicWord}`, col: "#34d399" },
+          { lbl: L.publicCostCaps, val: fmtMoney(summary.totalCost || 0, 0), sub: `${fmtMoney(summary.costPerUnit || 0, 2)}/${unitCfg.distance}${homeAdj}`, col: "#fcd34d" }
+        ];
+
+        if (isPortrait) {
+          drawCompactBar(32, 24, W - 64, 92, st, true);
+          fillRoundRect(32, 134, W - 64, 868, 22, "rgba(10,20,38,0.95)", "rgba(16,185,129,0.45)", 2);
+          drawPill(62, 166, pillText, "rgba(16,185,129,0.18)", "#6ee7b7", "rgba(16,185,129,0.5)", 16, 13, 36);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          fitText(trip.summaryTitle || L.summaryTitle, W - 124, 34, 22, "800", SANS);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(trip.summaryTitle || L.summaryTitle, 62, 250);
+
+          tiles.forEach((tile, i) => {
+            const col = i % 2, row = Math.floor(i / 2);
+            const tw = (W - 124 - 16) / 2;
+            const tx = 62 + col * (tw + 16);
+            const ty = 304 + row * 178;
+            fillRoundRect(tx, ty, tw, 160, 16, "rgba(15,23,42,0.9)", "rgba(148,163,184,0.22)", 1.5);
+            ctx.font = `700 15px ${SANS}`;
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(tile.lbl, tx + 20, ty + 30);
+            fitText(tile.val, tw - 36, 30, 20, "800", MONO);
+            ctx.fillStyle = tile.col;
+            ctx.fillText(tile.val, tx + 20, ty + 78);
+            fitText(tile.sub, tw - 36, 15, 11, "600", SANS);
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(tile.sub, tx + 20, ty + 122);
+          });
+
+          const sbX = 62, sbW = W - 124, sbY = 740, sbH = 16;
+          fillRoundRect(sbX, sbY, sbW, sbH, 8, "#10b981");
+          fillRoundRect(sbX, sbY, Math.max(sbH, sbW * ridePct), sbH, 8, "#38bdf8");
+          ctx.font = `700 16px ${MONO}`;
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#7dd3fc";
+          ctx.fillText(`${L.drivingWord} ~${fmtDur(pureDriveMin)} (${ridePctInt} %)`, sbX, sbY + 36);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#6ee7b7";
+          ctx.fillText(`${L.chargingWord} ~${fmtDur(summary.totalChargeMin || 0)} (${chgPctInt} %)`, sbX + sbW, sbY + 36);
+
+          ctx.textAlign = "left";
+          if (trip.etaCalloutValue) {
+            fitText(trip.etaCalloutValue, W - 124, 18, 13, "600", SANS);
+            ctx.fillStyle = "#6ee7b7";
+            ctx.fillText(trip.etaCalloutValue, 62, 858);
+          }
+          const footTxt = `${L.tempRange} ${fmtTemp(summary.minTempC || 0)} → ${fmtTemp(summary.maxTempC || 0)}`;
+          ctx.font = `600 16px ${SANS}`;
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(footTxt, 62, 898);
+
+          drawElevationProfile(32, 1020, W - 64, 224, TOTAL_DIST, false, false);
+          return;
+        }
+
+        // 16:9 Finale
+        drawCompactBar(36, 24, W - 72, 86, st, false);
+        fillRoundRect(36, 130, W - 72, 412, 22, "rgba(10,20,38,0.95)", "rgba(16,185,129,0.45)", 2);
+        const pad = 34;
+        drawPill(36 + pad, 130 + pad, pillText, "rgba(16,185,129,0.18)", "#6ee7b7", "rgba(16,185,129,0.5)", 17, 14, 36);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        fitText(trip.summaryTitle || L.summaryTitle, W - 72 - pad * 2, 42, 26, "800", SANS);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(trip.summaryTitle || L.summaryTitle, 36 + pad, 242);
+
+        const gap = 18;
+        const tw = (W - 72 - pad * 2 - gap * 3) / 4;
+        tiles.forEach((tile, i) => {
+          const tx = 36 + pad + i * (tw + gap);
+          const ty = 282;
+          const th = 160;
+          fillRoundRect(tx, ty, tw, th, 16, "rgba(15,23,42,0.9)", "rgba(148,163,184,0.22)", 1.5);
+          ctx.font = `700 15px ${SANS}`;
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(tile.lbl, tx + 20, ty + 30);
+          fitText(tile.val, tw - 36, 31, 20, "800", MONO);
+          ctx.fillStyle = tile.col;
+          ctx.fillText(tile.val, tx + 20, ty + 84);
+          fitText(tile.sub, tw - 36, 16, 12, "600", SANS);
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(tile.sub, tx + 20, ty + 130);
+        });
+
+        const sbX = 36 + pad, sbW = W - 72 - pad * 2, sbY = 462, sbH = 14;
+        fillRoundRect(sbX, sbY, sbW, sbH, 7, "#10b981");
+        fillRoundRect(sbX, sbY, Math.max(sbH, sbW * ridePct), sbH, 7, "#38bdf8");
+        ctx.font = `700 16px ${MONO}`;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillText(`${L.drivingWord} ~${fmtDur(pureDriveMin)} (${L.onBoardPc} ${fmtDur(summary.onboardDriveMin || last.cumMin || pureDriveMin)})`, sbX, sbY + 30);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#6ee7b7";
+        ctx.fillText(`${L.andBreaks} ~${fmtDur(summary.totalChargeMin || 0)} · ${L.totalWord} ${fmtDur(elapsedMin)}`, sbX + sbW, sbY + 30);
+
+        ctx.textAlign = "left";
+        const footParts = [`${L.tempRange} ${fmtTemp(summary.minTempC || 0)} → ${fmtTemp(summary.maxTempC || 0)}`];
+        if (trip.finaleNote) footParts.push(trip.finaleNote);
+        const footLine = footParts.join("  •  ");
+        fitText(footLine, W - 72 - pad * 2, 16, 12, "600", SANS);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(footLine, 36 + pad, 520);
+
+        drawElevationProfile(36, 562, W - 72, 134, TOTAL_DIST, false, true);
+      }
+
+      // Main Frame Renderer
+      let aspect = animCfg.defaultAspect === "9x16" ? "9x16" : "16x9";
+      function renderFrame(t) {
+        const clamped = clamp(t, 0, TOTAL_DURATION);
+        const st = getTripState(clamped);
+        const isPortrait = aspect === "9x16";
+        const W = isPortrait ? 720 : 1280;
+        const H = isPortrait ? 1280 : 720;
+
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        const bgChargeMix = st.mode === "finale"
+          ? 1
+          : (st.mode === "charge"
+            ? 1
+            : (st.mode === "drive"
+              ? (st.seg.to === LAST_IDX && st.u > 0.80 ? smoother((st.u - 0.80) / 0.20) : st.morph)
+              : 0));
+        drawBackground(W, H, lerpHex("#38bdf8", "#10b981", bgChargeMix));
+
+        if (st.mode === "intro") {
+          const introFade = st.u > 0.85 ? smoother((st.u - 0.85) / 0.15) : 0;
+          if (introFade < 0.99) {
+            ctx.save();
+            ctx.globalAlpha = 1 - introFade;
+            drawIntro(W, H, st, isPortrait);
+            ctx.restore();
+          }
+          if (introFade > 0.01 && SEGMENTS.length > 1) {
+            const firstDriveSt = getTripState(SEGMENTS[1].start + 0.001);
+            ctx.save();
+            ctx.globalAlpha = introFade;
+            ctx.translate(0, (1 - introFade) * 20);
+            const padX = isPortrait ? 32 : 42;
+            const padY = isPortrait ? 32 : 40;
+            drawFullCockpit(padX, padY, W - padX * 2, H - padY * 2, firstDriveSt, isPortrait);
+            ctx.restore();
+          }
+        } else if (st.mode === "finale") {
+          drawFinale(W, H, st, isPortrait);
+        } else {
+          const m = st.morph;
+          const sm = smoother(m);
+          const finaleFade = st.seg.type === "drive" && st.seg.to === LAST_IDX && st.u > 0.80
+            ? smoother((st.u - 0.80) / 0.20)
+            : 0;
+
+          if (m > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = sm * (1 - finaleFade);
+            const slideY = (1 - sm) * 34;
+            if (isPortrait) {
+              const pad = 32;
+              const topY = 132 + slideY;
+              drawRouteMap(pad, topY, W - pad * 2, 420, st.routeProgress, st.mapHighlightId, st.mapCharging, clamped);
+              drawElevationProfile(pad, topY + 436, W - pad * 2, 178, st.cumKm, st.mapCharging, true);
+              if (st.cardStop && (st.cardStop.operator || st.cardStop.chargeKwh > 0)) {
+                drawStopCard(pad, topY + 630, W - pad * 2, 486, st.cardStop, st.cardProgress, true);
+              }
+            } else {
+              const topY = 128 + slideY;
+              const mapW = 648;
+              const mapH = 408;
+              drawRouteMap(36, topY, mapW, mapH, st.routeProgress, st.mapHighlightId, st.mapCharging, clamped);
+              drawElevationProfile(36, topY + mapH + 16, mapW, 142, st.cumKm, st.mapCharging, true);
+              if (st.cardStop && (st.cardStop.operator || st.cardStop.chargeKwh > 0)) {
+                drawStopCard(36 + mapW + 22, topY, W - 72 - mapW - 22, mapH + 16 + 142, st.cardStop, st.cardProgress, false);
+              }
+            }
+            ctx.restore();
+          }
+
+          if (m < 0.99 && finaleFade < 0.99) {
+            ctx.save();
+            ctx.globalAlpha = (1 - sm) * (1 - finaleFade);
+            const scale = lerp(1.0, 0.965, sm);
+            ctx.translate(W / 2, H / 2);
+            ctx.scale(scale, scale);
+            ctx.translate(-W / 2, -H / 2);
+            const padX = isPortrait ? 32 : 42;
+            const padY = isPortrait ? 32 : 40;
+            drawFullCockpit(padX, padY, W - padX * 2, H - padY * 2, st, isPortrait);
+            ctx.restore();
+          }
+
+          if (m > 0.08 && finaleFade < 0.99) {
+            ctx.save();
+            const barA = smoother(clamp((m - 0.08) / 0.72, 0, 1));
+            ctx.globalAlpha = barA * (1 - finaleFade);
+            const barSlideY = -(1 - barA) * 18;
+            if (isPortrait) {
+              drawCompactBar(32, 24 + barSlideY, W - 64, 92, st, true);
+            } else {
+              drawCompactBar(36, 24 + barSlideY, W - 72, 86, st, false);
+            }
+            ctx.restore();
+          }
+
+          if (finaleFade > 0.01) {
+            const finaleSt = getTripState(SEGMENTS[SEGMENTS.length - 1].start + 0.001);
+            ctx.save();
+            ctx.globalAlpha = finaleFade;
+            ctx.translate(0, (1 - finaleFade) * 20);
+            drawFinale(W, H, finaleSt, isPortrait);
+            ctx.restore();
+          }
+        }
+
+        scrubber.value = String(Math.round((clamped / Math.max(0.01, TOTAL_DURATION)) * 1000));
+        phaseLabel.textContent = `${st.seg.label} · ${fmtNum(clamped, 1)} / ${TOTAL_DURATION.toFixed(0)} s`;
+        document.querySelectorAll(".chip-btn").forEach((el) => {
+          el.classList.toggle("active", Number(el.dataset.stopId) === st.seg.jumpId);
+        });
+      }
+
+      // Build DOM Chrome, KPIs, Chips, Telemetry Table & Footer
+      function buildStaticUI() {
+        // Optional navbar
+        const navLinks = Array.isArray(pubCfg.navLinks) ? pubCfg.navLinks : [];
+        if (pubCfg.siteTitle || navLinks.length > 0) {
+          const nb = document.getElementById("topNavbar");
+          nb.style.display = "block";
+          document.getElementById("navTitle").textContent = pubCfg.siteTitle || vehicleCfg.name;
+          document.getElementById("navMenu").innerHTML = navLinks.map((lk) =>
+            `<a href="${escapeHtml(lk.url)}" class="nav-link${lk.accent ? " nav-accent" : ""}${lk.active ? " active" : ""}"${lk.external ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(lk.label)}</a>`
+          ).join("");
+        }
+
+        // Hero
+        document.getElementById("heroBadge").textContent = L.eyebrow;
+        document.getElementById("heroTitle").textContent = trip.title || `${STOPS[0].name || ""} → ${STOPS[LAST_IDX].name || ""}`;
+        const subParts = [vehicleCfg.name, trip.displayDate || trip.date || "", trip.countriesLine || "", trip.subtitle || ""].filter(Boolean);
+        document.getElementById("heroSub").textContent = subParts.join(" • ");
+        if (trip.etaCalloutValue) {
+          const ep = document.getElementById("etaPill");
+          ep.style.display = "block";
+          ep.textContent = trip.etaCalloutValue;
+        }
+
+        // Toolbar labels
+        document.getElementById("aspectGroup").setAttribute("aria-label", L.aspectAria);
+        btnAspect16.textContent = L.aspect16;
+        btnAspect9.textContent = L.aspect9;
+        btnPlay.textContent = L.pause;
+        btnRestart.textContent = L.restart;
+        speedSelect.setAttribute("aria-label", L.speedAria);
+        speedSelect.options[0].textContent = `0${decSep}75×`;
+        speedSelect.options[1].textContent = "1×";
+        speedSelect.options[2].textContent = `1${decSep}5×`;
+        btnMusic.setAttribute("title", L.musicTitle);
+        btnExport.textContent = L.exportBtn;
+        btnCancelExport.textContent = L.cancelBtn;
+        scrubber.setAttribute("aria-label", L.scrubberAria);
+        chipsRow.setAttribute("aria-label", L.chipsAria);
+        phaseLabel.textContent = `${L.introLabel} · ${fmtNum(0, 1)} / ${TOTAL_DURATION.toFixed(0)} s`;
+
+        // Chips
+        chipsRow.innerHTML = STOPS.map((s) =>
+          `<button type="button" class="chip-btn" data-stop-id="${s.id}">${escapeHtml(s.chip || s.shortName || s.name)}</button>`
+        ).join("");
+        chipsRow.querySelectorAll(".chip-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (recording) return;
+            const id = Number(btn.dataset.stopId);
+            currentTime = JUMP_TIMES[id] != null ? JUMP_TIMES[id] : 0;
+            renderFrame(currentTime);
+          });
+        });
+
+        // 6 KPI Cards
+        const chgCount = Number(summary.chargingStopsCount || 0);
+        const homeSub = summary.homeAdjustedCost != null ? ` (${L.withHomeWord} ~${fmtMoney(summary.homeAdjustedCost, 0)})` : "";
+        const kpis = [
+          { lbl: L.kpiDistance, val: `${fmtNum(TOTAL_DIST, 0)} ${unitCfg.distance}`, sub: `${STOPS[0].timeStr || ""} → ${STOPS[LAST_IDX].timeStr || ""} (${fmtDur(summary.elapsedMin || 0)} ${L.totalWord.toLowerCase()})`, col: "#38bdf8" },
+          { lbl: L.kpiDriveTime, val: fmtDur(summary.onboardDriveMin || STOPS[LAST_IDX].cumMin || 0), sub: `${L.drivingWord.toLowerCase()} ~${fmtDur(summary.pureDriveMin || 0)} • ${fmtNum(STOPS[LAST_IDX].cumSpeed || 0, 0)} ${unitCfg.speed}`, col: "#f8fafc" },
+          { lbl: L.kpiChargeTime, val: `~${fmtDur(summary.totalChargeMin || 0)}`, sub: `${chgCount} ${L.stopsWord} • ${fmtNum(summary.totalChargeKwh || 0, 1)} kWh`, col: "#34d399" },
+          { lbl: L.kpiAvgCons, val: `${fmtNum(summary.avgCons || STOPS[LAST_IDX].cumCons || 0, 1)} kWh`, sub: `per 100 ${unitCfg.distance}`, col: "#f8fafc" },
+          { lbl: L.kpiCost, val: fmtMoney(summary.totalCost || 0, 0), sub: `${fmtMoney(summary.costPerUnit || 0, 2)}/${unitCfg.distance}${homeSub}`, col: "#fcd34d" },
+          { lbl: L.kpiTemp, val: `${fmtTemp(summary.minTempC || 0)} → ${fmtTemp(summary.maxTempC || 0)}`, sub: trip.tempNote || "", col: "#f8fafc" }
+        ];
+        document.getElementById("kpiGrid").innerHTML = kpis.map((k) =>
+          `<div class="kpi-box"><div class="kpi-lbl">${escapeHtml(k.lbl)}</div><div class="kpi-val" style="color:${k.col};">${escapeHtml(k.val)}</div><div class="kpi-sub">${escapeHtml(k.sub)}</div></div>`
+        ).join("");
+
+        // Telemetry Table
+        document.getElementById("tableTitle").textContent = L.tableTitle;
+        document.getElementById("tableNote").textContent = L.tableNote;
+        document.getElementById("telemetryHead").innerHTML = `<tr><th>${escapeHtml(L.thStop)}</th><th>${escapeHtml(L.thTimeTemp)}</th><th>${escapeHtml(L.thLeg)}</th><th>${escapeHtml(L.thCum)}</th><th>${escapeHtml(L.thChargeOp)}</th><th>${escapeHtml(L.thCost)}</th><th>${escapeHtml(L.thSource)}</th></tr>`;
+        document.getElementById("telemetryBody").innerHTML = STOPS.map((s) => {
+          const isStart = s.id === 0;
+          const isEnd = s.id === LAST_IDX;
+          const prefix = isStart ? L.startLabel : (isEnd ? L.finishLabel : `${s.id}.`);
+          const legHtml = isStart
+            ? `<span style="color:#64748b;">${escapeHtml(L.tripStart)}</span>`
+            : `<strong>${fmtNum(s.legKm || 0, 0)} ${escapeHtml(unitCfg.distance)}</strong> · ${fmtDur(s.legMin || 0)}<br><span style="color:#94a3b8;">${fmtNum(s.legSpeed || 0, 0)} ${escapeHtml(unitCfg.speed)} · ${fmtNum(s.legCons || 0, 1)} ${escapeHtml(unitCfg.consumption)}</span>`;
+          const cumHtml = isStart
+            ? `<span style="color:#64748b;">0 ${escapeHtml(unitCfg.distance)}</span>`
+            : `<strong>${fmtNum(s.cumKm || 0, 0)} ${escapeHtml(unitCfg.distance)}</strong> · ${fmtDur(s.cumMin || 0)}<br><span style="color:#94a3b8;">${fmtNum(s.cumSpeed || 0, 0)} ${escapeHtml(unitCfg.speed)} · ${fmtNum(s.cumCons || 0, 1)} ${escapeHtml(unitCfg.consumption)}</span>`;
+          const chgTimeTxt = s.chargeMin ? ` · ${s.chargeMinEst ? "~" : ""}${s.chargeMin} min` : "";
+          const chgHtml = s.chargeKwh > 0
+            ? `<strong style="color:#6ee7b7;">+${fmtNum(s.chargeKwh, 2)} kWh</strong><br><span style="color:#94a3b8;">${escapeHtml(s.operator || "")}${chgTimeTxt}${s.chargeMinEst ? ` (${escapeHtml(L.estTag)})` : ""}</span>`
+            : `<span style="color:#64748b;">—</span>`;
+          const costHtml = s.cost > 0
+            ? `<strong>${fmtMoney(s.cost)}</strong>${s.altCostText ? `<br><span style="color:#94a3b8;">${escapeHtml(s.altCostText)}</span>` : (s.estBadge ? `<br><span style="color:#fcd34d;">~${escapeHtml(L.estTag)}</span>` : "")}`
+            : `<span style="color:#64748b;">—</span>`;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(prefix)} ${escapeHtml(s.name)}</strong><br><span style="color:#94a3b8;font-size:12px;">${escapeHtml(s.city || "")}</span></td>
+              <td class="num">${escapeHtml(s.timeStr || "")}<br><span style="color:#7dd3fc;">${fmtTemp(s.tempC || 0)}</span></td>
+              <td class="num">${legHtml}</td>
+              <td class="num">${cumHtml}</td>
+              <td class="num">${chgHtml}</td>
+              <td class="num">${costHtml}</td>
+              <td><span class="badge ${escapeHtml(s.sourceCls || "badge-photo")}">${escapeHtml(s.sourceTag || "")}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        // Methodology notes
+        const notes = Array.isArray(trip.methodologyNotes) ? trip.methodologyNotes.filter(Boolean) : [];
+        if (notes.length > 0) {
+          const mb = document.getElementById("methodBox");
+          mb.style.display = "block";
+          mb.innerHTML = `<p><strong>${escapeHtml(L.methodTitle)}</strong></p>` + notes.map((n) => `<p>${escapeHtml(n)}</p>`).join("");
+        }
+
+        // Footer
+        const fLinks = Array.isArray(pubCfg.footerLinks) ? pubCfg.footerLinks : [];
+        if (fLinks.length > 0) {
+          document.getElementById("footerLinks").innerHTML = fLinks.map((lk) =>
+            `<a href="${escapeHtml(lk.url)}"${lk.external ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(lk.label)}</a>`
+          ).join(" &bull; ");
+        }
+        document.getElementById("footerNote").textContent = L.offlineFooter;
+      }
+
+      // Playback & Export State
+      let currentTime = 0.0;
+      let playing = true;
+      let playbackRate = 1.0;
+      let lastTs = null;
+      let recording = false;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let cancelRequested = false;
+
+      function setAspect(mode) {
+        if (recording) return;
+        aspect = mode === "9x16" ? "9x16" : "16x9";
+        canvas.classList.toggle("portrait", aspect === "9x16");
+        btnAspect16.setAttribute("aria-pressed", String(aspect === "16x9"));
+        btnAspect9.setAttribute("aria-pressed", String(aspect === "9x16"));
+        renderFrame(currentTime);
+      }
+
+      // Offline Chill Lo-Fi / Ambient Web Audio Engine (82 BPM, Cmaj9 -> Am9 -> Fmaj9 -> G6/9)
+      function createChillAudio() {
+        const AudioCtx = (typeof window !== "undefined") && (window.AudioContext || window.webkitAudioContext);
+        const BPM = 82;
+        const BEAT = 60 / BPM;
+        const STEP = BEAT / 2;
+        const TARGET_GAIN = 0.34;
+        const CHORDS = [
+          { bass: 65.41, notes: [130.81, 164.81, 196.00, 246.94, 293.66] },
+          { bass: 55.00, notes: [110.00, 130.81, 164.81, 196.00, 246.94] },
+          { bass: 43.65, notes: [174.61, 220.00, 261.63, 329.63, 392.00] },
+          { bass: 49.00, notes: [196.00, 246.94, 293.66, 329.63, 440.00] }
+        ];
+        const MELODY = {
+          2: 659.25, 5: 587.33, 10: 523.25, 14: 659.25,
+          19: 783.99, 22: 659.25, 26: 587.33, 30: 523.25,
+          34: 783.99, 37: 880.00, 42: 659.25, 45: 587.33,
+          50: 523.25, 54: 659.25, 58: 587.33, 62: 523.25
+        };
+
+        let ctxA = null, masterGain = null, compressor = null, delaySend = null, mediaDest = null, noiseBuffer = null;
+        let timerId = null, nextStepTime = 0, stepIndex = 0, unlocked = false, exporting = false, lastFadeMult = 1;
+        let enabled = animCfg.musicEnabled !== false;
+
+        function supported() { return !!AudioCtx; }
+
+        function ensureInit() {
+          if (!AudioCtx) return false;
+          if (!ctxA) {
+            ctxA = new AudioCtx();
+            compressor = ctxA.createDynamicsCompressor();
+            compressor.threshold.value = -18;
+            compressor.knee.value = 18;
+            compressor.ratio.value = 3;
+            compressor.attack.value = 0.02;
+            compressor.release.value = 0.25;
+
+            masterGain = ctxA.createGain();
+            masterGain.gain.value = 0.0001;
+
+            delaySend = ctxA.createGain();
+            delaySend.gain.value = 1.0;
+            const delayNode = ctxA.createDelay(1.0);
+            delayNode.delayTime.value = 0.365;
+            const delayFilter = ctxA.createBiquadFilter();
+            delayFilter.type = "lowpass";
+            delayFilter.frequency.value = 1400;
+            const feedback = ctxA.createGain();
+            feedback.gain.value = 0.22;
+            const wetGain = ctxA.createGain();
+            wetGain.gain.value = 0.24;
+
+            delaySend.connect(delayNode);
+            delayNode.connect(delayFilter);
+            delayFilter.connect(feedback);
+            feedback.connect(delayNode);
+            delayFilter.connect(wetGain);
+            wetGain.connect(compressor);
+
+            compressor.connect(masterGain);
+            masterGain.connect(ctxA.destination);
+            if (typeof ctxA.createMediaStreamDestination === "function") {
+              mediaDest = ctxA.createMediaStreamDestination();
+              masterGain.connect(mediaDest);
+            }
+
+            const bufLen = Math.floor(ctxA.sampleRate * 0.14);
+            noiseBuffer = ctxA.createBuffer(1, bufLen, ctxA.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+          }
+          return true;
+        }
+
+        function shouldAudible() {
+          const hidden = typeof document !== "undefined" && document.hidden;
+          return unlocked && enabled && (playing || exporting) && !hidden;
+        }
+        function applyGain(rampSec = 0.15) {
+          if (!ctxA || !masterGain) return;
+          const now = ctxA.currentTime;
+          const target = shouldAudible() ? Math.max(0.0001, TARGET_GAIN * (exporting ? lastFadeMult : 1)) : 0.0001;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.exponentialRampToValueAtTime(target, now + rampSec);
+        }
+        function playRhodesChord(notes, time) {
+          const lp = ctxA.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 950;
+          const env = ctxA.createGain();
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.11, time + 0.07);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + 2.67);
+          lp.connect(env); env.connect(compressor); env.connect(delaySend);
+          notes.forEach((freq, idx) => {
+            const t = time + idx * 0.028;
+            const osc1 = ctxA.createOscillator(); osc1.type = "sine"; osc1.frequency.setValueAtTime(freq, t);
+            const osc2 = ctxA.createOscillator(); osc2.type = "triangle"; osc2.frequency.setValueAtTime(freq * 2, t);
+            const hGain = ctxA.createGain(); hGain.gain.value = 0.28 / notes.length;
+            const fGain = ctxA.createGain(); fGain.gain.value = 1 / notes.length;
+            osc1.connect(fGain); fGain.connect(lp); osc2.connect(hGain); hGain.connect(lp);
+            osc1.start(t); osc2.start(t); osc1.stop(t + 2.8); osc2.stop(t + 2.8);
+          });
+        }
+        function playPad(notes, time, dur) {
+          const lp = ctxA.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 620;
+          const env = ctxA.createGain();
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(0.06, time + 0.85);
+          env.gain.setValueAtTime(0.055, Math.max(time + 0.86, time + dur - 0.8));
+          env.gain.exponentialRampToValueAtTime(0.0001, time + dur + 1.4);
+          lp.connect(env); env.connect(compressor);
+          [notes[0], notes[2], notes[3]].forEach((freq) => {
+            [-5, 5].forEach((cents) => {
+              const osc = ctxA.createOscillator(); osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, time); osc.detune.setValueAtTime(cents, time);
+              const g = ctxA.createGain(); g.gain.value = 0.16;
+              osc.connect(g); g.connect(lp); osc.start(time); osc.stop(time + dur + 1.5);
+            });
+          });
+        }
+        function playSubBass(freq, time, dur) {
+          const osc = ctxA.createOscillator(); osc.type = "sine"; osc.frequency.setValueAtTime(freq, time);
+          const env = ctxA.createGain();
+          env.gain.setValueAtTime(0.0001, time); env.gain.linearRampToValueAtTime(0.22, time + 0.05);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(env); env.connect(compressor); osc.start(time); osc.stop(time + dur + 0.05);
+        }
+        function playPluck(freq, time) {
+          const osc = ctxA.createOscillator(); osc.type = "sine"; osc.frequency.setValueAtTime(freq, time);
+          const env = ctxA.createGain();
+          env.gain.setValueAtTime(0.0001, time); env.gain.linearRampToValueAtTime(0.085, time + 0.015);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + 0.57);
+          osc.connect(env); env.connect(compressor); env.connect(delaySend);
+          osc.start(time); osc.stop(time + 0.62);
+        }
+        function playKick(time) {
+          const osc = ctxA.createOscillator(); osc.type = "sine";
+          osc.frequency.setValueAtTime(105, time); osc.frequency.exponentialRampToValueAtTime(46, time + 0.14);
+          const env = ctxA.createGain(); env.gain.setValueAtTime(0.09, time); env.gain.exponentialRampToValueAtTime(0.0001, time + 0.22);
+          osc.connect(env); env.connect(compressor); osc.start(time); osc.stop(time + 0.25);
+        }
+        function playBrush(time) {
+          if (!noiseBuffer) return;
+          const src = ctxA.createBufferSource(); src.buffer = noiseBuffer;
+          const bp = ctxA.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 5500; bp.Q.value = 1.4;
+          const env = ctxA.createGain(); env.gain.setValueAtTime(0.018, time); env.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+          src.connect(bp); bp.connect(env); env.connect(compressor); src.start(time); src.stop(time + 0.11);
+        }
+        function scheduleStep(sIdx, time) {
+          const stepInLoop = sIdx % 64;
+          const barInChord = Math.floor(stepInLoop / 8) % CHORDS.length;
+          const stepInBar = stepInLoop % 8;
+          const chord = CHORDS[barInChord];
+          if (stepInBar === 0) {
+            playRhodesChord(chord.notes, time);
+            playPad(chord.notes, time, BEAT * 4);
+            playSubBass(chord.bass, time, 1.65);
+          }
+          if (stepInBar === 5) playSubBass(chord.bass * (barInChord % 2 === 0 ? 1.0 : 1.122), time, 1.1);
+          if (MELODY[stepInLoop]) playPluck(MELODY[stepInLoop], time);
+          if (stepInBar === 0 || stepInBar === 4) playKick(time);
+          if (stepInBar % 2 === 1) playBrush(time);
+        }
+        function scheduler() {
+          if (!ctxA || !unlocked || (!playing && !exporting)) return;
+          if (nextStepTime < ctxA.currentTime) nextStepTime = ctxA.currentTime + 0.05;
+          while (nextStepTime < ctxA.currentTime + 0.25) {
+            scheduleStep(stepIndex, nextStepTime);
+            nextStepTime += STEP;
+            stepIndex = (stepIndex + 1) % 64;
+          }
+        }
+        function ensureScheduler() {
+          if (timerId === null) timerId = setInterval(scheduler, 100);
+        }
+        function syncButton() {
+          if (!btnMusic) return;
+          btnMusic.setAttribute("aria-pressed", String(enabled));
+          if (!supported()) { btnMusic.textContent = L.musicOff; btnMusic.disabled = true; return; }
+          btnMusic.textContent = !enabled ? L.musicOff : (!unlocked ? L.musicClick : L.musicOn);
+        }
+        function unlock() {
+          if (!ensureInit()) { syncButton(); return false; }
+          if (ctxA.state === "suspended" && typeof ctxA.resume === "function") ctxA.resume().catch(() => {});
+          unlocked = true;
+          ensureScheduler();
+          applyGain(0.18);
+          syncButton();
+          return true;
+        }
+        function toggle() {
+          if (!enabled) { enabled = true; unlock(); }
+          else if (!unlocked) { unlock(); }
+          else { enabled = false; applyGain(0.15); syncButton(); }
+        }
+        function prepareForExport() {
+          if (!enabled || !unlock()) return [];
+          exporting = true;
+          lastFadeMult = 1;
+          stepIndex = 0;
+          nextStepTime = ctxA.currentTime + 0.04;
+          applyGain(0.08);
+          return (mediaDest && mediaDest.stream && typeof mediaDest.stream.getAudioTracks === "function")
+            ? mediaDest.stream.getAudioTracks()
+            : [];
+        }
+        function setExportFade(remainingSec) {
+          if (!exporting) return;
+          lastFadeMult = remainingSec <= 3.0 ? clamp(remainingSec / 3.0, 0.003, 1) : 1;
+          applyGain(0.12);
+        }
+        function restoreGain() {
+          exporting = false;
+          lastFadeMult = 1;
+          applyGain(0.2);
+          syncButton();
+        }
+        function updateState() {
+          if (unlocked) applyGain(0.15);
+          syncButton();
+        }
+        syncButton();
+        return { unlock, toggle, prepareForExport, setExportFade, restoreGain, updateState, isEnabled: () => enabled };
+      }
+
+      const audio = createChillAudio();
+
+      function pickMimeType(withAudio = false) {
+        const candidates = withAudio
+          ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+          : ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+        if (typeof MediaRecorder === "undefined") return null;
+        for (const mt of candidates) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mt)) return mt;
+        }
+        return "";
+      }
+
+      function setExportUI(active) {
+        recording = active;
+        btnExport.disabled = active;
+        btnMusic.disabled = active;
+        btnAspect16.disabled = active;
+        btnAspect9.disabled = active;
+        btnPlay.disabled = active;
+        btnRestart.disabled = active;
+        speedSelect.disabled = active;
+        scrubber.disabled = active;
+        btnCancelExport.style.display = active ? "inline-block" : "none";
+        recStatus.classList.toggle("active", active);
+      }
+      function stopExport(saveFile) {
+        if (!recording) return;
+        cancelRequested = !saveFile;
+        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+        else setExportUI(false);
+      }
+      function startExport() {
+        if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+          alert(L.exportUnsupported);
+          return;
+        }
+        const audioTracks = audio.isEnabled() ? audio.prepareForExport() : [];
+        const hasAudio = audioTracks.length > 0;
+        const mimeType = pickMimeType(hasAudio);
+        if (mimeType === null) {
+          audio.restoreGain();
+          alert(L.recorderUnavailable);
+          return;
+        }
+        recordedChunks = [];
+        cancelRequested = false;
+        currentTime = 0;
+        playing = false;
+        playbackRate = 1.0;
+        speedSelect.value = "1";
+        lastTs = null;
+        renderFrame(0);
+
+        const videoStream = canvas.captureStream(30);
+        const combinedStream = (hasAudio && typeof MediaStream !== "undefined")
+          ? new MediaStream([...videoStream.getVideoTracks(), ...audioTracks])
+          : videoStream;
+        const options = mimeType
+          ? (hasAudio ? { mimeType, videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000 } : { mimeType, videoBitsPerSecond: 6000000 })
+          : (hasAudio ? { videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000 } : { videoBitsPerSecond: 6000000 });
+        try { mediaRecorder = new MediaRecorder(combinedStream, options); }
+        catch (err) { mediaRecorder = new MediaRecorder(combinedStream); }
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          videoStream.getTracks().forEach((tr) => tr.stop());
+          const usedMime = (mediaRecorder && mediaRecorder.mimeType) || mimeType || "video/webm";
+          setExportUI(false);
+          if (!cancelRequested && recordedChunks.length > 0) {
+            const ext = usedMime.includes("mp4") ? "mp4" : "webm";
+            const blob = new Blob(recordedChunks, { type: usedMime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            const slug = String(TRIP_CONFIG.exportFilename || "ev-trip-report").replace(/[^a-zA-Z0-9_-]/g, "-");
+            a.download = `${slug}-${aspect}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+          }
+          playing = true;
+          btnPlay.textContent = L.pause;
+          audio.restoreGain();
+          lastTs = null;
+        };
+
+        setExportUI(true);
+        recStatusText.textContent = `${L.recording} ${aspect} ${L.videoLabel}${hasAudio ? L.plusAudio : ""}: ${fmtNum(0, 1)} / ${TOTAL_DURATION.toFixed(0)} s...`;
+        mediaRecorder.start(250);
+      }
+
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.1);
+        lastTs = ts;
+        if (recording) {
+          currentTime += dt;
+          if (currentTime >= TOTAL_DURATION) {
+            currentTime = TOTAL_DURATION;
+            audio.setExportFade(0);
+            renderFrame(currentTime);
+            recStatusText.textContent = L.finalizing;
+            stopExport(true);
+          } else {
+            audio.setExportFade(TOTAL_DURATION - currentTime);
+            renderFrame(currentTime);
+            recStatusText.textContent = `${L.recording} ${aspect} ${L.videoLabel}: ${fmtNum(currentTime, 1)} / ${TOTAL_DURATION.toFixed(0)} s...`;
+          }
+        } else if (playing) {
+          currentTime = (currentTime + dt * playbackRate) % Math.max(0.01, TOTAL_DURATION);
+          renderFrame(currentTime);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      btnAspect16.addEventListener("click", () => setAspect("16x9"));
+      btnAspect9.addEventListener("click", () => setAspect("9x16"));
+      btnMusic.addEventListener("click", () => audio.toggle());
+      btnPlay.addEventListener("click", () => {
+        playing = !playing;
+        btnPlay.textContent = playing ? L.pause : L.play;
+        lastTs = null;
+        if (playing && audio.isEnabled()) audio.unlock();
+        else audio.updateState();
+      });
+      btnRestart.addEventListener("click", () => {
+        currentTime = 0;
+        playing = true;
+        btnPlay.textContent = L.pause;
+        lastTs = null;
+        if (audio.isEnabled()) audio.unlock();
+        renderFrame(0);
+      });
+      canvas.addEventListener("click", () => { if (audio.isEnabled()) audio.unlock(); });
+      chipsRow.addEventListener("click", () => { if (audio.isEnabled()) audio.unlock(); });
+      if (typeof document.addEventListener === "function") {
+        document.addEventListener("visibilitychange", () => audio.updateState());
+      }
+      speedSelect.addEventListener("change", () => {
+        playbackRate = Number(speedSelect.value) || 1.0;
+      });
+      scrubber.addEventListener("input", () => {
+        if (recording) return;
+        currentTime = (Number(scrubber.value) / 1000) * TOTAL_DURATION;
+        renderFrame(currentTime);
+      });
+      btnExport.addEventListener("click", startExport);
+      btnCancelExport.addEventListener("click", () => stopExport(false));
+
+      window.tripPlayer = {
+        duration: TOTAL_DURATION,
+        segments: SEGMENTS,
+        seekTo: (t) => {
+          playing = false;
+          btnPlay.textContent = L.play;
+          currentTime = clamp(Number(t) || 0, 0, TOTAL_DURATION);
+          renderFrame(currentTime);
+        },
+        setAspect: (mode) => setAspect(mode)
+      };
+
+      buildStaticUI();
+      setAspect(aspect);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

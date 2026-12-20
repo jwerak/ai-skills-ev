@@ -1,0 +1,52 @@
+{
+  "configured": false,
+  "ownerName": "",
+  "updatedAt": null,
+  "vehicle": {
+    "name": "Electric Vehicle",
+    "subtitle": "",
+    "bodyStyle": "suv",
+    "primaryColor": "#2563eb",
+    "twoTone": false,
+    "roofColor": "#f8fafc",
+    "wheelStyle": "aero-5",
+    "chargePortSide": "rear",
+    "batteryKwh": null,
+    "cabinStatusText": ""
+  },
+  "locale": {
+    "language": "en",
+    "decimalSep": ".",
+    "thousandsSep": ","
+  },
+  "currency": {
+    "code": "EUR",
+    "symbol": "€",
+    "position": "suffix",
+    "decimals": 2,
+    "homeRatePerKwh": null,
+    "homeStartKwhDefault": null
+  },
+  "units": {
+    "distance": "km",
+    "speed": "km/h",
+    "consumption": "kWh/100 km",
+    "elevation": "m",
+    "temp": "°C"
+  },
+  "animation": {
+    "defaultAspect": "16x9",
+    "pacing": "relaxed",
+    "musicEnabled": true
+  },
+  "dataSources": [],
+  "publishing": {
+    "mode": "local",
+    "outputDir": "./output",
+    "siteTitle": "",
+    "baseUrl": "",
+    "navLinks": [],
+    "footerLinks": []
+  },
+  "labels": {}
+}
