@@ -1,22 +1,22 @@
 # Trip JSON Schema Reference (`trip.json`)
 
-`scripts/render_trip.py` merges `profile.json` defaults with a trip dataset (`trip.json`). All numeric values in `stops[]` must already be expressed in the active `units` (default `km`, `km/h`, `kWh/100 km`, `m`, `°C`; or `mi`, `mph`, `kWh/100 mi`, `ft`, `°F` if overridden).
+`scripts/render_trip.py` merges the resolved `profile.json` defaults with a trip dataset (`trip.json`). All numeric values in `stops[]` must already be expressed in the active `units` (default `km`, `km/h`, `kWh/100 km`, `m`, `°C`; or `mi`, `mph`, `kWh/100 mi`, `ft`, `°F` if overridden).
 
 ## Top-Level Structure
 
 ```json
 {
-  "title": "Munich → Lake Garda",
-  "subtitle": "Alpine EV road trip",
+  "title": "Origin → Destination",
+  "subtitle": "Electric road trip",
   "date": "2026-07-14",
   "displayDate": "Jul 14, 2026",
-  "originLabel": "Munich",
-  "destinationLabel": "Riva del Garda",
+  "originLabel": "Origin",
+  "destinationLabel": "Destination",
   "countriesLine": "DE → AT → IT",
   "etaCalloutTitle": "Navigation ETA (07:30): 13:15",
   "etaCalloutValue": "Arrived: 13:12 — 3 min ahead of plan",
-  "summaryTitle": "Alpine Crossing Summary",
-  "tempNote": "Cool morning pass to warm lakeside",
+  "summaryTitle": "Trip Summary",
+  "tempNote": "Cool morning to warm afternoon",
   "finaleNote": "All costs confirmed from charging receipts",
   "homeStartKwh": 62,
   "stops": [],
@@ -37,8 +37,8 @@ Optional top-level overrides: `vehicle`, `locale`, `currency`, `units`, `animati
 | :--- | :--- | :--- | :--- |
 | `name` | string | yes | Display name of location or station |
 | `shortName` | string | no | Short label shown on the route map |
-| `chip` | string | no | Quick-jump chip button text (e.g., `"1 Brenner"`) |
-| `city` | string | no | Secondary location line (e.g., `"Brenner, AT"`) |
+| `chip` | string | no | Quick-jump chip button text (e.g., `"1 Pass"`) |
+| `city` | string | no | Secondary location line |
 | `country` | string | no | 2-letter code (`"DE"`, `"AT"`, `"IT"`, `"CZ"`, `"US"`, ...) |
 | `lat`, `lon` | number | yes | Decimal WGS84 coordinates (`-90..90`, `-180..180`) |
 | `elev` | number | no | Elevation (in `units.elevation`) for auto-fallback profile |
@@ -57,7 +57,7 @@ Optional top-level overrides: `vehicle`, `locale`, `currency`, `units`, `animati
 | `chargeMin` | number | no | Charging duration in minutes |
 | `chargeMinEst` | boolean | no | Mark duration as estimated (`~`) |
 | `avgKw` | number | no | Average charging power in kW |
-| `operator` | string | no | Network / operator pill (e.g., `"IONITY"`, `"Tesla SC"`) |
+| `operator` | string | no | Network / operator pill (e.g., `"FastCharge HPC"`, `"Highway DC"`) |
 | `powerTag` | string | no | Charger max power pill (e.g., `"350 kW HPC"`) |
 | `cost` | number | no | Charging cost in profile currency |
 | `altCostText` | string | no | Secondary cost label (e.g., foreign currency `"18.15 €"` or tariff note) |
@@ -99,7 +99,7 @@ Map bounds auto-fit all stop coordinates with ~14–16% padding and `cos(midLat)
   "borders": [[[10.4, 47.4], [11.6, 47.6], [12.3, 47.6]]],
   "regionLabels": [
     { "text": "DE", "lon": 11.4, "lat": 48.0 },
-    { "text": "GARDA", "lon": 10.82, "lat": 45.78, "sea": true }
+    { "text": "LAKE", "lon": 10.82, "lat": 45.78, "sea": true }
   ]
 }
 ```
@@ -113,7 +113,7 @@ Map bounds auto-fit all stop coordinates with ~14–16% padding and `cos(midLat)
   { "km": 405, "elev": 65 }
 ],
 "elevationPeaks": [
-  { "km": 175, "elev": 1370, "label": "Brenner Pass 1,370 m", "shortLabel": "Brenner 1,370 m" }
+  { "km": 175, "elev": 1370, "label": "Alpine Pass 1,370 m", "shortLabel": "Pass 1,370 m" }
 ]
 ```
 

@@ -1,6 +1,16 @@
 # Profile JSON Schema Reference (`profile.json`)
 
-Used by `electric-travel-report-set-up/scripts/apply_profile.py` and read by `electric-travel-report/scripts/render_trip.py`.
+Used by `electric-travel-report-set-up/scripts/apply_profile.py` and resolved automatically by `electric-travel-report/scripts/render_trip.py`.
+
+## Storage Scopes (Keep Personal Config Out of the Skill Repo)
+
+`render_trip.py` checks profiles in this order:
+1. Explicit `--profile <path>` flag
+2. **Workspace**: `<repo_root>/.agents/electric-travel-report/profile.json`
+3. **User-global**: `$XDG_CONFIG_HOME/electric-travel-report/profile.json` (default `~/.config/electric-travel-report/profile.json`)
+4. **Bundled default**: `<skill_dir>/profile.json` (`"configured": false`)
+
+Pass `--scope workspace` (default), `--scope user`, or `--scope skill` (private forks only) to `apply_profile.py`.
 
 ## Fields
 
@@ -10,15 +20,14 @@ Used by `electric-travel-report-set-up/scripts/apply_profile.py` and read by `el
   "ownerName": "Driver or family name",
   "updatedAt": "2026-12-20",
   "vehicle": {
-    "name": "VW ID. Buzz LWB",
-    "subtitle": "Pro 86 kWh",
-    "bodyStyle": "van",
-    "primaryColor": "#259b89",
-    "twoTone": true,
-    "roofColor": "#f8fafc",
-    "wheelStyle": "aero-5",
+    "name": "My Electric Vehicle",
+    "subtitle": "Optional trim or range note",
+    "accentColor": "#38bdf8",
+    "imagePath": "vehicle.svg",
+    "imageFlipX": false,
+    "imageScale": 1.0,
     "chargePortSide": "rear",
-    "batteryKwh": 86,
+    "batteryKwh": 77,
     "cabinStatusText": "21.0 °C AUTO • ECO"
   },
   "locale": {
@@ -75,16 +84,21 @@ Used by `electric-travel-report-set-up/scripts/apply_profile.py` and read by `el
 }
 ```
 
-## Validation Rules
+## Generic EV & Local Image Fields
 
-- `vehicle.name`: non-empty string.
-- `vehicle.bodyStyle`: one of `"van"`, `"suv"`, `"sedan"`, `"hatchback"`.
-- `vehicle.primaryColor` / `vehicle.roofColor`: `#RRGGBB` 6-digit hex color.
-- `vehicle.chargePortSide`: `"rear"` or `"front"`.
-- `locale.language`: BCP-47 / ISO-639 code (built-in dictionaries: `"en"`, `"cs"`; other languages work by supplying overrides in `labels`).
+- `vehicle.name`: non-empty display name for your electric vehicle.
+- `vehicle.accentColor`: `#RRGGBB` 6-digit hex color used for subtle glow and the fallback generic EV silhouette.
+- `vehicle.imagePath`: optional path (relative to `profile.json`, or absolute) to a local `.svg`, `.png`, `.jpg`, `.jpeg`, or `.webp` image of your EV. When rendering, `render_trip.py` embeds it as an inline `data:` URI so output HTML remains 100% offline and never leaks local file paths. Pass `--vehicle-image <path>` to `apply_profile.py` to copy your image locally into `<profile_dir>/vehicle.<ext>`.
+- `vehicle.imageFlipX`: set `true` if your local image faces left instead of right.
+- `vehicle.imageScale`: positive scale multiplier (default `1.0`) to fine-tune the local image size on the cockpit stage.
+- `vehicle.chargePortSide`: `"rear"` or `"front"` (positions the charging bolt overlay).
+
+## Other Validation Rules
+
+- `locale.language`: BCP-47 / ISO-639 code (built-in dictionaries: `"en"`, `"cs"`; other languages work via `labels` overrides).
 - `currency.position`: `"prefix"` (e.g., `$12.50`) or `"suffix"` (e.g., `12,50 €`).
 - `animation.defaultAspect`: `"16x9"` or `"9x16"`.
-- `animation.pacing`: `"relaxed"` (default, ~`82 s` for 6 stops), `"standard"` (~`61 s`), or `"fast"` (~`44 s`).
-- `dataSources[].type`: recommended values `"google_sheet"`, `"csv"`, `"dashboard_photos"`, `"charging_app"`, `"abrp"`, `"manual"`.
+- `animation.pacing`: `"relaxed"` (default), `"standard"`, or `"fast"`.
+- `dataSources[].type`: recommended `"google_sheet"`, `"csv"`, `"dashboard_photos"`, `"charging_app"`, `"abrp"`, `"manual"`.
 - `publishing.mode`: `"local"`, `"static_site"`, `"windmill"`, or `"github_pages"`.
 - `publishing.navLinks[]` / `publishing.footerLinks[]`: `{ "label": "...", "url": "...", "external": false, "accent": false, "active": false }`.

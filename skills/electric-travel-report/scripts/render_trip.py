@@ -1,34 +1,86 @@
 #!/usr/bin/env python3
 """Render a self-contained offline EV road-trip animation HTML file.
 
-Pure Python standard library implementation. Merges a user profile.json with
-a trip.json dataset, validates geometry and telemetry consistency, derives
-summary statistics (ride vs. charging time split, costs, temperatures), and
-injects the payload safely into resources/trip_template.html.
+Pure Python standard library implementation. Resolves profile.json via layered
+lookup (explicit flag -> workspace .agents/electric-travel-report/profile.json
+-> ~/.config/electric-travel-report/profile.json -> bundled skill default),
+embeds any configured local vehicle image as an inline data URI, validates
+geometry and telemetry consistency, derives summary statistics, and injects the
+payload safely into resources/trip_template.html.
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import html
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from typing import Any
 
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
-VALID_BODY_STYLES = {"van", "suv", "sedan", "hatchback"}
+VALID_PORT_SIDES = {"rear", "front"}
 VALID_PACING = {
     "relaxed": (6.0, 4.8, 5.8, 4.4, 8.0),
     "standard": (4.5, 3.4, 4.4, 3.2, 6.0),
     "fast": (3.2, 2.4, 3.2, 2.4, 4.5),
 }
+IMAGE_MIME_TYPES = {
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+}
 
+PROFILE_SUBDIR = "electric-travel-report"
 SKILL_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_PROFILE_PATH = SKILL_DIR / "profile.json"
 DEFAULT_TEMPLATE_PATH = SKILL_DIR / "resources" / "trip_template.html"
+
+
+def get_user_config_profile_path() -> Path:
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg) if xdg else (Path.home() / ".config")
+    return base / PROFILE_SUBDIR / "profile.json"
+
+
+def resolve_profile_path(
+    explicit_profile: Path | None = None,
+    cwd: Path | None = None,
+) -> tuple[Path, str]:
+    """Resolve active profile.json in priority order.
+
+    1. explicit --profile flag
+    2. workspace <dir>/.agents/electric-travel-report/profile.json (walking up to .git root)
+    3. user-global $XDG_CONFIG_HOME/electric-travel-report/profile.json
+    4. bundled skill default profile.json
+    """
+    if explicit_profile is not None:
+        return explicit_profile.expanduser().resolve(), "explicit"
+
+    start_dir = (cwd or Path.cwd()).expanduser().resolve()
+    current = start_dir
+    while True:
+        candidate = current / ".agents" / PROFILE_SUBDIR / "profile.json"
+        if candidate.is_file():
+            return candidate, "workspace"
+        if (current / ".git").exists():
+            break
+        parent = current.parent
+        if parent == current:
+            break
+        current = parent
+
+    user_candidate = get_user_config_profile_path()
+    if user_candidate.is_file():
+        return user_candidate, "user"
+
+    return DEFAULT_PROFILE_PATH, "bundled"
 
 
 def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -60,20 +112,54 @@ def slugify(text: str) -> str:
     return slug[:64] or "ev-trip-report"
 
 
+def embed_local_vehicle_image(config: dict[str, Any], profile_path: Path | None) -> None:
+    """Inline vehicle.imagePath as base64 data URI and strip local host path."""
+    vehicle = config.get("vehicle")
+    if not isinstance(vehicle, dict):
+        return
+    raw_path = str(vehicle.pop("imagePath", "") or "").strip()
+    if not raw_path:
+        return
+
+    img_path = Path(raw_path).expanduser()
+    if not img_path.is_absolute():
+        base_dir = profile_path.parent if profile_path is not None else Path.cwd()
+        img_path = base_dir / img_path
+    img_path = img_path.resolve()
+
+    if not img_path.is_file():
+        raise ValueError(f"vehicle.imagePath does not exist: {img_path}")
+    mime = IMAGE_MIME_TYPES.get(img_path.suffix.lower())
+    if not mime:
+        raise ValueError(
+            f"Unsupported vehicle image format {img_path.suffix!r}; "
+            f"expected one of {sorted(IMAGE_MIME_TYPES)}"
+        )
+    encoded = base64.b64encode(img_path.read_bytes()).decode("ascii")
+    vehicle["imageDataUri"] = f"data:{mime};base64,{encoded}"
+
+
 def validate_config(config: dict[str, Any]) -> list[str]:
     """Validate merged profile + trip configuration; return list of errors."""
     errors: list[str] = []
 
     vehicle = config.get("vehicle") or {}
-    body_style = str(vehicle.get("bodyStyle") or "suv").lower()
-    if body_style not in VALID_BODY_STYLES:
-        errors.append(
-            f"vehicle.bodyStyle must be one of {sorted(VALID_BODY_STYLES)}, got {body_style!r}"
-        )
-    for color_key in ("primaryColor", "roofColor"):
-        val = vehicle.get(color_key)
-        if val is not None and val != "" and not HEX_COLOR_RE.match(str(val)):
-            errors.append(f"vehicle.{color_key} must be a #RRGGBB hex color, got {val!r}")
+    accent = vehicle.get("accentColor")
+    if accent is not None and accent != "" and not HEX_COLOR_RE.match(str(accent)):
+        errors.append(f"vehicle.accentColor must be a #RRGGBB hex color, got {accent!r}")
+
+    port = str(vehicle.get("chargePortSide") or "rear").lower()
+    if port not in VALID_PORT_SIDES:
+        errors.append(f"vehicle.chargePortSide must be 'rear' or 'front', got {port!r}")
+
+    img_scale = vehicle.get("imageScale")
+    if img_scale is not None:
+        try:
+            scale_val = float(img_scale)
+            if scale_val <= 0:
+                errors.append(f"vehicle.imageScale must be > 0, got {img_scale!r}")
+        except (TypeError, ValueError):
+            errors.append(f"vehicle.imageScale must be numeric, got {img_scale!r}")
 
     anim = config.get("animation") or {}
     pacing = anim.get("pacing", "relaxed")
@@ -265,13 +351,18 @@ def build_config(profile: dict[str, Any], trip_data: dict[str, Any]) -> dict[str
     return merged
 
 
-def render_html(config: dict[str, Any], template_path: Path = DEFAULT_TEMPLATE_PATH) -> tuple[str, float]:
-    """Validate config, compute summary, and render standalone HTML string."""
+def render_html(
+    config: dict[str, Any],
+    template_path: Path = DEFAULT_TEMPLATE_PATH,
+    profile_path: Path | None = None,
+) -> tuple[str, float]:
+    """Validate config, embed local vehicle image, compute summary, and render HTML."""
     errors = validate_config(config)
     if errors:
         raise ValueError("Invalid trip configuration:\n- " + "\n- ".join(errors))
 
     config = copy.deepcopy(config)
+    embed_local_vehicle_image(config, profile_path)
     config["summary"] = compute_summary(config)
     pacing = str((config.get("animation") or {}).get("pacing") or "relaxed")
     duration = compute_duration_sec(pacing, config["trip"]["stops"])
@@ -314,20 +405,48 @@ def render_html(config: dict[str, Any], template_path: Path = DEFAULT_TEMPLATE_P
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render an offline EV road-trip animation HTML page.")
-    parser.add_argument("--trip", required=True, type=Path, help="Path to trip JSON file")
-    parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE_PATH, help="Path to profile JSON file")
+    parser.add_argument("--trip", type=Path, default=None, help="Path to trip JSON file")
+    parser.add_argument("--profile", type=Path, default=None, help="Explicit path to profile JSON file")
+    parser.add_argument("--cwd", type=Path, default=None, help="Working directory used for workspace profile lookup")
+    parser.add_argument("--resolve-profile", action="store_true", help="Print the resolved active profile path and exit")
     parser.add_argument("--output", type=Path, default=None, help="Output HTML path (defaults to publishing.outputDir/<slug>.html)")
     parser.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE_PATH, help="Optional HTML template override")
     parser.add_argument("--validate-only", action="store_true", help="Validate inputs without writing output HTML")
     args = parser.parse_args(argv)
 
-    profile = json.loads(args.profile.read_text(encoding="utf-8"))
+    profile_path, profile_scope = resolve_profile_path(args.profile, cwd=args.cwd)
+    if args.resolve_profile:
+        configured = False
+        if profile_path.is_file():
+            try:
+                configured = bool(json.loads(profile_path.read_text(encoding="utf-8")).get("configured", False))
+            except Exception:
+                configured = False
+        print(json.dumps({
+            "profile_path": str(profile_path),
+            "scope": profile_scope,
+            "configured": configured,
+        }, indent=2))
+        return 0
+
+    if args.trip is None:
+        parser.error("--trip is required unless --resolve-profile is used")
+
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
     trip_data = json.loads(args.trip.read_text(encoding="utf-8"))
     config = build_config(profile, trip_data)
 
     errors = validate_config(config)
     if errors:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)
+        return 1
+
+    # Validate local image embedding before writing output
+    check_cfg = copy.deepcopy(config)
+    try:
+        embed_local_vehicle_image(check_cfg, profile_path)
+    except ValueError as exc:
+        print(json.dumps({"status": "error", "errors": [str(exc)]}, indent=2), file=sys.stderr)
         return 1
 
     summary = compute_summary(config)
@@ -337,13 +456,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.validate_only:
         print(json.dumps({
             "status": "valid",
+            "profile_path": str(profile_path),
+            "profile_scope": profile_scope,
             "duration_sec": duration,
             "stops_count": len(config["trip"]["stops"]),
             "total_km": summary["totalKm"],
         }, indent=2))
         return 0
 
-    rendered, duration = render_html(config, template_path=args.template)
+    rendered, duration = render_html(config, template_path=args.template, profile_path=profile_path)
     if args.output is None:
         out_dir = Path((config.get("publishing") or {}).get("outputDir") or "./output")
         output_path = out_dir / f"{config['exportFilename']}.html"
@@ -356,6 +477,8 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({
         "status": "ok",
         "output_path": str(output_path),
+        "profile_path": str(profile_path),
+        "profile_scope": profile_scope,
         "bytes": len(rendered.encode("utf-8")),
         "duration_sec": duration,
         "stops_count": len(config["trip"]["stops"]),

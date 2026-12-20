@@ -5,11 +5,10 @@
   "vehicle": {
     "name": "Electric Vehicle",
     "subtitle": "",
-    "bodyStyle": "suv",
-    "primaryColor": "#2563eb",
-    "twoTone": false,
-    "roofColor": "#f8fafc",
-    "wheelStyle": "aero-5",
+    "accentColor": "#38bdf8",
+    "imagePath": "",
+    "imageFlipX": false,
+    "imageScale": 1.0,
     "chargePortSide": "rear",
     "batteryKwh": null,
     "cabinStatusText": ""

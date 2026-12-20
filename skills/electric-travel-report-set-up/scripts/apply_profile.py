@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Apply an onboarded EV profile to the electric-travel-report skill.
+"""Validate and apply a generic EV profile locally without polluting the skill repo.
 
-Validates the input profile JSON, writes <target_skill_dir>/profile.json
-atomically, updates the managed <!-- PROFILE:START --> ... <!-- PROFILE:END -->
-section of <target_skill_dir>/SKILL.md, and validates the result against the
-sibling render_trip.py script.
+Supports three storage scopes:
+- workspace (default): <workspace_root>/.agents/electric-travel-report/{profile.json,PROFILE.md}
+- user:                $XDG_CONFIG_HOME/electric-travel-report/{profile.json,PROFILE.md}
+- skill:               <target_skill_dir>/{profile.json,SKILL.md} (private forks only)
+
+If --vehicle-image is provided, copies the local image next to profile.json as
+vehicle.<ext> and records the relative filename in profile.json so personal
+images never enter the generic skill repository.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,17 +27,42 @@ from pathlib import Path
 from typing import Any
 
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
-VALID_BODY_STYLES = {"van", "suv", "sedan", "hatchback"}
 VALID_PACING = {"relaxed", "standard", "fast"}
 VALID_ASPECTS = {"16x9", "9x16"}
 VALID_PORT_SIDES = {"rear", "front"}
 VALID_CURRENCY_POS = {"prefix", "suffix"}
 VALID_PUB_MODES = {"local", "static_site", "windmill", "github_pages"}
+VALID_SCOPES = ("workspace", "user", "skill")
+VALID_IMAGE_EXTS = {".svg", ".png", ".jpg", ".jpeg", ".webp"}
 
 MARKER_START = "<!-- PROFILE:START -->"
 MARKER_END = "<!-- PROFILE:END -->"
+PROFILE_SUBDIR = "electric-travel-report"
 
 DEFAULT_TARGET_SKILL_DIR = Path(__file__).resolve().parents[2] / "electric-travel-report"
+
+
+def find_workspace_root(start: Path) -> Path:
+    resolved = start.expanduser().resolve()
+    current = resolved
+    while True:
+        if (current / ".git").exists():
+            return current
+        parent = current.parent
+        if parent == current:
+            return resolved
+        current = parent
+
+
+def resolve_target_dir(scope: str, workspace: Path | None, target_skill_dir: Path) -> Path:
+    if scope == "workspace":
+        ws_root = find_workspace_root(workspace or Path.cwd())
+        return ws_root / ".agents" / PROFILE_SUBDIR
+    if scope == "user":
+        xdg = os.environ.get("XDG_CONFIG_HOME")
+        base = Path(xdg) if xdg else (Path.home() / ".config")
+        return base / PROFILE_SUBDIR
+    return target_skill_dir.expanduser().resolve()
 
 
 def validate_profile(profile: dict[str, Any]) -> list[str]:
@@ -47,18 +77,19 @@ def validate_profile(profile: dict[str, Any]) -> list[str]:
     else:
         if not str(vehicle.get("name") or "").strip():
             errors.append("vehicle.name is required and must be non-empty")
-        body = str(vehicle.get("bodyStyle") or "").lower()
-        if body not in VALID_BODY_STYLES:
-            errors.append(f"vehicle.bodyStyle must be one of {sorted(VALID_BODY_STYLES)}, got {body!r}")
-        for key in ("primaryColor", "roofColor"):
-            val = vehicle.get(key)
-            if key == "primaryColor" and not val:
-                errors.append("vehicle.primaryColor is required (#RRGGBB)")
-            elif val is not None and val != "" and not HEX_COLOR_RE.match(str(val)):
-                errors.append(f"vehicle.{key} must be a #RRGGBB hex color, got {val!r}")
+        accent = vehicle.get("accentColor")
+        if accent is not None and accent != "" and not HEX_COLOR_RE.match(str(accent)):
+            errors.append(f"vehicle.accentColor must be a #RRGGBB hex color, got {accent!r}")
         port = str(vehicle.get("chargePortSide") or "rear").lower()
         if port not in VALID_PORT_SIDES:
             errors.append(f"vehicle.chargePortSide must be 'rear' or 'front', got {port!r}")
+        img_scale = vehicle.get("imageScale")
+        if img_scale is not None:
+            try:
+                if float(img_scale) <= 0:
+                    errors.append(f"vehicle.imageScale must be > 0, got {img_scale!r}")
+            except (TypeError, ValueError):
+                errors.append(f"vehicle.imageScale must be numeric, got {img_scale!r}")
 
     locale = profile.get("locale")
     if not isinstance(locale, dict) or not str(locale.get("language") or "").strip():
@@ -104,6 +135,12 @@ def normalize_profile(profile: dict[str, Any], preserve_timestamp: bool = False)
     out.setdefault("ownerName", "")
     out.setdefault("dataSources", [])
     out.setdefault("labels", {})
+    out["vehicle"].setdefault("subtitle", "")
+    out["vehicle"].setdefault("accentColor", "#38bdf8")
+    out["vehicle"].setdefault("imagePath", "")
+    out["vehicle"].setdefault("imageFlipX", False)
+    out["vehicle"].setdefault("imageScale", 1.0)
+    out["vehicle"].setdefault("chargePortSide", "rear")
     out.setdefault("animation", {})
     out["animation"].setdefault("defaultAspect", "16x9")
     out["animation"].setdefault("pacing", "relaxed")
@@ -116,7 +153,7 @@ def normalize_profile(profile: dict[str, Any], preserve_timestamp: bool = False)
     return out
 
 
-def render_profile_markdown(profile: dict[str, Any]) -> str:
+def render_profile_markdown(profile: dict[str, Any], include_markers: bool = False) -> str:
     vehicle = profile["vehicle"]
     locale = profile["locale"]
     currency = profile["currency"]
@@ -125,19 +162,19 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
     pub = profile["publishing"]
     sources = profile.get("dataSources") or []
 
-    color_desc = f"`{vehicle['primaryColor']}`"
-    if vehicle.get("twoTone"):
-        color_desc = f"two-tone (`{vehicle['primaryColor']}` lower / `{vehicle.get('roofColor', '#f8fafc')}` roof)"
     battery = f", {vehicle['batteryKwh']} kWh" if vehicle.get("batteryKwh") else ""
     subtitle = f" ({vehicle['subtitle']})" if vehicle.get("subtitle") else ""
+    image_desc = f"`{vehicle['imagePath']}`" if vehicle.get("imagePath") else "generic EV silhouette"
 
-    lines = [
-        MARKER_START,
+    lines: list[str] = []
+    if include_markers:
+        lines.append(MARKER_START)
+    lines.extend([
         "## Configured Profile",
         "",
         f"- **Status**: Configured ({profile.get('updatedAt', 'active')})"
         + (f" for **{profile['ownerName']}**" if profile.get("ownerName") else ""),
-        f"- **Vehicle**: **{vehicle['name']}**{subtitle} — body `{vehicle['bodyStyle']}`, paint {color_desc}, port `{vehicle.get('chargePortSide', 'rear')}`{battery}",
+        f"- **Vehicle**: **{vehicle['name']}**{subtitle} — accent `{vehicle.get('accentColor', '#38bdf8')}`, image {image_desc}, port `{vehicle.get('chargePortSide', 'rear')}`{battery}",
         f"- **Locale & Units**: `{locale['language']}`, `{units.get('distance', 'km')}` / `{units.get('speed', 'km/h')}` / `{units.get('consumption', 'kWh/100 km')}` / `{units.get('temp', '°C')}`",
         f"- **Currency**: `{currency.get('code', '')}` (`{currency['symbol']}`, `{currency.get('position', 'suffix')}`)"
         + (
@@ -148,7 +185,7 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
         f"- **Animation Defaults**: `{anim.get('defaultAspect', '16x9')}`, pacing `{anim.get('pacing', 'relaxed')}`, chill music `{'on' if anim.get('musicEnabled', True) else 'off'}`",
         f"- **Publishing**: mode `{pub.get('mode', 'local')}`, output `{pub.get('outputDir', './output')}`"
         + (f", base URL `{pub['baseUrl']}`" if pub.get("baseUrl") else ""),
-    ]
+    ])
 
     if sources:
         lines.append("- **Data Sources**:")
@@ -170,8 +207,9 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
     else:
         lines.append("- **Data Sources**: Manual / chat uploads")
 
-    lines.append(MARKER_END)
-    return "\n".join(lines)
+    if include_markers:
+        lines.append(MARKER_END)
+    return "\n".join(lines) + "\n"
 
 
 def update_skill_md(skill_md_path: Path, profile_block: str) -> str:
@@ -183,7 +221,7 @@ def update_skill_md(skill_md_path: Path, profile_block: str) -> str:
             f"{skill_md_path} is missing valid {MARKER_START} ... {MARKER_END} markers"
         )
     end_idx += len(MARKER_END)
-    return content[:start_idx] + profile_block + content[end_idx:]
+    return content[:start_idx] + profile_block.rstrip("\n") + content[end_idx:]
 
 
 def atomic_write(path: Path, text: str) -> None:
@@ -200,13 +238,31 @@ def atomic_write(path: Path, text: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate and apply a profile to electric-travel-report.")
+    parser = argparse.ArgumentParser(description="Validate and save a local EV profile.")
     parser.add_argument("--input", required=True, type=Path, help="Path to new profile JSON")
+    parser.add_argument(
+        "--scope",
+        choices=VALID_SCOPES,
+        default="workspace",
+        help="Where to save profile.json (default: workspace)",
+    )
+    parser.add_argument(
+        "--workspace",
+        type=Path,
+        default=None,
+        help="Workspace directory for --scope workspace (defaults to cwd git root)",
+    )
+    parser.add_argument(
+        "--vehicle-image",
+        type=Path,
+        default=None,
+        help="Optional local EV image (.svg/.png/.jpg/.jpeg/.webp) to copy next to profile.json",
+    )
     parser.add_argument(
         "--target-skill-dir",
         type=Path,
         default=DEFAULT_TARGET_SKILL_DIR,
-        help="Path to electric-travel-report skill directory",
+        help="Path to electric-travel-report skill directory (used for --scope skill and validation)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate and preview changes without writing files")
     parser.add_argument("--preserve-timestamp", action="store_true", help="Keep existing updatedAt if present")
@@ -218,25 +274,51 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"status": "error", "errors": errors}, indent=2), file=sys.stderr)
         return 1
 
+    target_dir = resolve_target_dir(args.scope, args.workspace, args.target_skill_dir)
     profile = normalize_profile(raw_profile, preserve_timestamp=args.preserve_timestamp)
-    profile_json_path = args.target_skill_dir / "profile.json"
-    skill_md_path = args.target_skill_dir / "SKILL.md"
-    profile_md = render_profile_markdown(profile)
-    updated_skill_md = update_skill_md(skill_md_path, profile_md)
+
+    image_src: Path | None = None
+    image_dest: Path | None = None
+    if args.vehicle_image is not None:
+        image_src = args.vehicle_image.expanduser().resolve()
+        if not image_src.is_file():
+            print(json.dumps({"status": "error", "errors": [f"vehicle image not found: {image_src}"]}, indent=2), file=sys.stderr)
+            return 1
+        ext = image_src.suffix.lower()
+        if ext not in VALID_IMAGE_EXTS:
+            print(json.dumps({"status": "error", "errors": [f"unsupported image extension {ext!r}; expected {sorted(VALID_IMAGE_EXTS)}"]}, indent=2), file=sys.stderr)
+            return 1
+        image_dest = target_dir / f"vehicle{ext}"
+        profile["vehicle"]["imagePath"] = image_dest.name
+
+    profile_json_path = target_dir / "profile.json"
+    summary_md_path = (target_dir / "SKILL.md") if args.scope == "skill" else (target_dir / "PROFILE.md")
+    profile_md = render_profile_markdown(profile, include_markers=(args.scope == "skill"))
+    updated_summary_text = (
+        update_skill_md(summary_md_path, profile_md)
+        if args.scope == "skill"
+        else profile_md
+    )
 
     if args.dry_run:
         print(json.dumps({
             "status": "dry-run",
+            "scope": args.scope,
             "target_profile": str(profile_json_path),
-            "target_skill_md": str(skill_md_path),
+            "target_summary_md": str(summary_md_path),
+            "vehicle_image_dest": str(image_dest) if image_dest else None,
             "preview_markdown": profile_md,
         }, indent=2))
         return 0
 
-    atomic_write(profile_json_path, json.dumps(profile, indent=2, ensure_ascii=False) + "\n")
-    atomic_write(skill_md_path, updated_skill_md)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    if image_src is not None and image_dest is not None:
+        if image_src.resolve() != image_dest.resolve():
+            shutil.copy2(image_src, image_dest)
 
-    # Validate newly written profile against render_trip.py + sample_trip.json if present
+    atomic_write(profile_json_path, json.dumps(profile, indent=2, ensure_ascii=False) + "\n")
+    atomic_write(summary_md_path, updated_summary_text)
+
     render_script = args.target_skill_dir / "scripts" / "render_trip.py"
     sample_trip = args.target_skill_dir / "examples" / "sample_trip.json"
     validation_status = "skipped"
@@ -266,8 +348,10 @@ def main(argv: list[str] | None = None) -> int:
 
     print(json.dumps({
         "status": "ok",
+        "scope": args.scope,
         "updated_profile": str(profile_json_path),
-        "updated_skill_md": str(skill_md_path),
+        "updated_summary_md": str(summary_md_path),
+        "vehicle_image": str(image_dest) if image_dest else None,
         "render_validation": validation_status,
     }, indent=2))
     return 0

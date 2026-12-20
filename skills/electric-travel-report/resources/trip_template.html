@@ -727,13 +727,26 @@
       const vehicleCfg = Object.assign({
         name: "Electric Vehicle",
         subtitle: "",
-        bodyStyle: "suv",
-        primaryColor: "#2563eb",
-        twoTone: false,
-        roofColor: "#f8fafc",
+        accentColor: "#38bdf8",
+        imageDataUri: "",
+        imageFlipX: false,
+        imageScale: 1.0,
         chargePortSide: "rear",
         cabinStatusText: ""
       }, TRIP_CONFIG.vehicle || {});
+      let vehicleImg = null;
+      let vehicleImgReady = false;
+      let playerReady = false;
+      if (vehicleCfg.imageDataUri && typeof Image !== "undefined") {
+        vehicleImg = new Image();
+        vehicleImg.onload = () => {
+          vehicleImgReady = true;
+          if (playerReady && typeof renderFrame === "function") {
+            renderFrame(currentTime);
+          }
+        };
+        vehicleImg.src = vehicleCfg.imageDataUri;
+      }
       const animCfg = Object.assign({ defaultAspect: "16x9", pacing: "relaxed", musicEnabled: true }, TRIP_CONFIG.animation || {});
       const pubCfg = Object.assign({ mode: "local", footerLinks: [], navLinks: [], siteTitle: "" }, TRIP_CONFIG.publishing || {});
       const trip = TRIP_CONFIG.trip || {};
@@ -975,96 +988,17 @@
         return s;
       }
 
-      // Parameterized Vector EV Silhouette (van | suv | sedan | hatchback)
+      // Generic EV Visual Renderer (renders embedded local vehicle image if provided, else neutral EV silhouette)
       function drawVehicleIcon(cx, cy, scale, isCharging, wheelAngle = 0, isParked = false) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(scale, scale);
 
-        const bodyStyle = String(vehicleCfg.bodyStyle || "suv").toLowerCase();
-        const primary = vehicleCfg.primaryColor || "#2563eb";
-        const roof = vehicleCfg.roofColor || "#f8fafc";
-        const twoTone = Boolean(vehicleCfg.twoTone);
+        const accent = vehicleCfg.accentColor || "#38bdf8";
         const portFront = vehicleCfg.chargePortSide === "front";
-        const glow = isCharging ? "#10b981" : primary;
-
-        let wheelPositions = [-74, 72];
-        let wheelY = 34;
-        let wheelR = 22;
-        let headX = 102, headY = -2;
-        let tailX = -120, tailY = -2;
-        let mirrorX = 48, mirrorY = -12;
-        let splitY = -2;
-        let portX = portFront ? 80 : -106;
-        let portY = 4;
-
-        const bodyPath = () => {
-          ctx.beginPath();
-          if (bodyStyle === "van") {
-            wheelPositions = [-76, 74];
-            wheelR = 23; headX = 92; headY = -6; tailX = -125; tailY = -6; mirrorX = 53; mirrorY = -14; splitY = -3;
-            portX = portFront ? 82 : -109; portY = 2;
-            ctx.moveTo(-112, -46);
-            ctx.lineTo(46, -46);
-            ctx.quadraticCurveTo(64, -44, 102, -10);
-            ctx.quadraticCurveTo(118, -2, 124, 6);
-            ctx.quadraticCurveTo(127, 18, 125, 29);
-            ctx.quadraticCurveTo(122, 36, 114, 36);
-            ctx.lineTo(-112, 36);
-            ctx.quadraticCurveTo(-122, 36, -124, 24);
-            ctx.lineTo(-122, -32);
-            ctx.quadraticCurveTo(-120, -45, -112, -46);
-          } else if (bodyStyle === "sedan") {
-            wheelPositions = [-72, 74];
-            wheelR = 21; headX = 102; headY = 2; tailX = -118; tailY = -2; mirrorX = 36; mirrorY = -8; splitY = 0;
-            portX = portFront ? 82 : -102; portY = 5;
-            ctx.moveTo(-112, -2);
-            ctx.quadraticCurveTo(-102, -14, -76, -16);
-            ctx.lineTo(-48, -36);
-            ctx.quadraticCurveTo(-10, -44, 32, -38);
-            ctx.lineTo(66, -12);
-            ctx.lineTo(106, -4);
-            ctx.quadraticCurveTo(120, 0, 122, 12);
-            ctx.lineTo(120, 28);
-            ctx.quadraticCurveTo(116, 35, 108, 35);
-            ctx.lineTo(-108, 35);
-            ctx.quadraticCurveTo(-118, 35, -120, 22);
-            ctx.lineTo(-118, 8);
-            ctx.quadraticCurveTo(-116, 0, -112, -2);
-          } else if (bodyStyle === "hatchback") {
-            wheelPositions = [-66, 68];
-            wheelR = 21; headX = 96; headY = 0; tailX = -108; tailY = -4; mirrorX = 36; mirrorY = -10; splitY = -2;
-            portX = portFront ? 76 : -94; portY = 4;
-            ctx.moveTo(-98, -40);
-            ctx.lineTo(26, -40);
-            ctx.quadraticCurveTo(46, -38, 68, -12);
-            ctx.lineTo(102, -4);
-            ctx.quadraticCurveTo(114, 0, 115, 12);
-            ctx.lineTo(113, 28);
-            ctx.quadraticCurveTo(109, 35, 102, 35);
-            ctx.lineTo(-96, 35);
-            ctx.quadraticCurveTo(-107, 35, -108, 22);
-            ctx.lineTo(-105, -24);
-            ctx.quadraticCurveTo(-103, -38, -98, -40);
-          } else {
-            // suv (default)
-            wheelPositions = [-74, 74];
-            wheelR = 23; headX = 100; headY = -2; tailX = -118; tailY = -4; mirrorX = 40; mirrorY = -10; splitY = -1;
-            portX = portFront ? 82 : -104; portY = 4;
-            ctx.moveTo(-104, -40);
-            ctx.lineTo(24, -42);
-            ctx.quadraticCurveTo(44, -40, 72, -12);
-            ctx.lineTo(108, -6);
-            ctx.quadraticCurveTo(120, -2, 122, 10);
-            ctx.lineTo(120, 29);
-            ctx.quadraticCurveTo(116, 36, 108, 36);
-            ctx.lineTo(-106, 36);
-            ctx.quadraticCurveTo(-116, 36, -118, 24);
-            ctx.lineTo(-116, -24);
-            ctx.quadraticCurveTo(-112, -38, -104, -40);
-          }
-          ctx.closePath();
-        };
+        const glow = isCharging ? "#10b981" : accent;
+        const portX = portFront ? 80 : -104;
+        const portY = 4;
 
         // Ground shadow & underglow
         ctx.save();
@@ -1076,7 +1010,7 @@
         ctx.fill();
         ctx.restore();
 
-        // Speed ticks & headlights beam while moving
+        // Speed ticks & subtle forward LED beam while moving
         if (!isCharging && !isParked) {
           ctx.save();
           ctx.strokeStyle = "rgba(56,189,248,0.28)";
@@ -1094,219 +1028,176 @@
           }
           ctx.restore();
 
-          const beam = ctx.createLinearGradient(headX + 18, 2, headX + 100, 14);
+          const beam = ctx.createLinearGradient(116, 2, 198, 14);
           beam.addColorStop(0, "rgba(224,242,254,0.34)");
           beam.addColorStop(1, "rgba(56,189,248,0)");
           ctx.fillStyle = beam;
           ctx.beginPath();
-          ctx.moveTo(headX + 16, headY + 2);
-          ctx.lineTo(headX + 104, headY - 8);
-          ctx.lineTo(headX + 104, headY + 32);
-          ctx.lineTo(headX + 18, headY + 14);
+          ctx.moveTo(114, -1);
+          ctx.lineTo(198, -10);
+          ctx.lineTo(198, 30);
+          ctx.lineTo(116, 12);
           ctx.closePath();
           ctx.fill();
         }
 
-        // Clipped paintwork
-        ctx.save();
-        bodyPath();
-        ctx.clip();
+        const hasLocalImg = Boolean(
+          vehicleImgReady &&
+          vehicleImg &&
+          vehicleImg.complete !== false &&
+          vehicleImg.naturalWidth > 0 &&
+          vehicleImg.naturalHeight > 0
+        );
 
-        const mainGrad = ctx.createLinearGradient(0, twoTone ? -6 : -44, 0, 38);
-        mainGrad.addColorStop(0, shadeHex(primary, 0.24));
-        mainGrad.addColorStop(0.35, primary);
-        mainGrad.addColorStop(0.78, shadeHex(primary, -0.25));
-        mainGrad.addColorStop(1, shadeHex(primary, -0.42));
-        ctx.fillStyle = mainGrad;
-        ctx.fillRect(-132, -52, 268, 96);
-
-        if (twoTone) {
-          const topGrad = ctx.createLinearGradient(0, -48, 0, 12);
-          topGrad.addColorStop(0, shadeHex(roof, 0.12));
-          topGrad.addColorStop(0.65, roof);
-          topGrad.addColorStop(1, shadeHex(roof, -0.08));
-          ctx.fillStyle = topGrad;
-          ctx.beginPath();
-          ctx.moveTo(-132, -52);
-          ctx.lineTo(132, -52);
-          if (bodyStyle === "van") {
-            ctx.lineTo(132, 13);
-            ctx.lineTo(108, 12);
-            ctx.quadraticCurveTo(96, 8, 92, splitY);
-          } else {
-            ctx.lineTo(132, splitY);
+        if (hasLocalImg) {
+          const userScale = clamp(Number(vehicleCfg.imageScale || 1.0), 0.5, 1.8);
+          const maxW = 252 * userScale;
+          const maxH = 106 * userScale;
+          const imgRatio = vehicleImg.naturalWidth / vehicleImg.naturalHeight;
+          let dw = maxW;
+          let dh = dw / imgRatio;
+          if (dh > maxH) {
+            dh = maxH;
+            dw = dh * imgRatio;
           }
-          ctx.lineTo(-132, splitY);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.strokeStyle = "rgba(255,255,255,0.6)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(-128, splitY + 0.5);
-          ctx.lineTo(bodyStyle === "van" ? 94 : 124, splitY + 0.5);
-          ctx.stroke();
+          const bounceY = (!isCharging && !isParked) ? Math.sin(wheelAngle * 1.6) * 1.2 : 0;
+          ctx.save();
+          ctx.translate(0, bounceY);
+          if (vehicleCfg.imageFlipX) ctx.scale(-1, 1);
+          ctx.drawImage(vehicleImg, -dw / 2, 54 - dh, dw, dh);
+          ctx.restore();
         } else {
-          // Subtle metallic shoulder reflection
-          ctx.strokeStyle = "rgba(255,255,255,0.28)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(-114, 14);
-          ctx.lineTo(102, 14);
-          ctx.stroke();
-        }
+          // Neutral generic electric vehicle silhouette (no brand or body-type assumptions)
+          const wheelPositions = [-74, 74];
+          const wheelY = 34;
+          const wheelR = 22;
 
-        // Dark lower rocker sill
-        ctx.fillStyle = "#111827";
-        ctx.fillRect(-132, 30, 268, 10);
-
-        // Front lower air intake
-        ctx.fillStyle = "#0b1322";
-        roundRectPath(96, 18, 26, 12, 4);
-        ctx.fill();
-
-        // Door seams & flush handles
-        ctx.strokeStyle = "rgba(11,19,34,0.34)";
-        ctx.lineWidth = 1.2;
-        const seams = bodyStyle === "van" ? [-48, 2, 56] : [-44, 0, 50];
-        for (const sx of seams) {
-          ctx.beginPath();
-          ctx.moveTo(sx, splitY);
-          ctx.lineTo(sx, 31);
-          ctx.stroke();
-        }
-        fillRoundRect(-14, 4, 11, 3.2, 1.6, "#cbd5e1");
-        fillRoundRect(12, 4, 11, 3.2, 1.6, "#cbd5e1");
-
-        // Illuminated charging flap
-        if (isCharging) {
-          fillRoundRect(portX, portY, 13, 11, 3, "#10b981", "#a7f3d0", 1);
-        }
-
-        // Glasshouse
-        const glassGrad = ctx.createLinearGradient(-96, -40, 82, -6);
-        glassGrad.addColorStop(0, "#0b1322");
-        glassGrad.addColorStop(0.55, "#16243d");
-        glassGrad.addColorStop(1, "#0f172a");
-        ctx.fillStyle = glassGrad;
-
-        ctx.beginPath();
-        if (bodyStyle === "van") {
-          ctx.moveTo(-98, -38);
-          ctx.lineTo(44, -38);
-          ctx.quadraticCurveTo(58, -36, 94, -8);
-          ctx.lineTo(86, -6);
-          ctx.lineTo(-98, -6);
-        } else if (bodyStyle === "sedan") {
-          ctx.moveTo(-66, -15);
-          ctx.lineTo(-42, -32);
-          ctx.quadraticCurveTo(-8, -38, 28, -33);
-          ctx.lineTo(58, -11);
-          ctx.lineTo(48, -9);
-          ctx.lineTo(-66, -9);
-        } else if (bodyStyle === "hatchback") {
-          ctx.moveTo(-88, -33);
-          ctx.lineTo(24, -33);
-          ctx.quadraticCurveTo(40, -32, 60, -10);
-          ctx.lineTo(52, -7);
-          ctx.lineTo(-88, -7);
-        } else {
-          ctx.moveTo(-94, -33);
-          ctx.lineTo(22, -35);
-          ctx.quadraticCurveTo(38, -33, 64, -10);
-          ctx.lineTo(56, -7);
-          ctx.lineTo(-94, -7);
-        }
-        ctx.closePath();
-        ctx.fill();
-
-        // Diagonal glass glare
-        ctx.fillStyle = "rgba(226,232,240,0.12)";
-        ctx.beginPath();
-        ctx.moveTo(-24, -36); ctx.lineTo(-5, -36); ctx.lineTo(-20, -7); ctx.lineTo(-39, -7); ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(18, -36); ctx.lineTo(31, -36); ctx.lineTo(16, -7); ctx.lineTo(4, -7); ctx.closePath(); ctx.fill();
-
-        // Window pillars
-        ctx.fillStyle = "#080f1d";
-        if (bodyStyle === "van") {
-          ctx.fillRect(-50, -39, 5, 34);
-          ctx.fillRect(0, -39, 6, 34);
-          for (const ly of [-33, -25, -17]) {
-            fillRoundRect(-115, ly, 12, 3.6, 1.8, "#1e293b");
-          }
-        } else {
-          ctx.fillRect(-42, -36, 5, 30);
-          ctx.fillRect(0, -36, 5, 30);
-        }
-
-        // LED Headlight & Taillight
-        ctx.save();
-        ctx.shadowColor = "#e0f2fe";
-        ctx.shadowBlur = 10;
-        fillRoundRect(headX, headY, 18, 5, 2.5, "#f8fafc");
-        ctx.restore();
-        fillRoundRect(tailX, tailY, 10, 5, 2, "#ef4444");
-
-        ctx.restore(); // end clip
-
-        // Outer body contour
-        bodyPath();
-        ctx.strokeStyle = isCharging ? "rgba(52,211,153,0.75)" : "rgba(226,232,240,0.42)";
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        // Side mirror
-        fillRoundRect(mirrorX, mirrorY, 10, 6.2, 3, "#0f172a", "#475569", 1);
-
-        // Two-tone 5-spoke aero wheels
-        for (const wx of wheelPositions) {
-          ctx.beginPath();
-          ctx.arc(wx, wheelY, wheelR + 3, Math.PI, 0, false);
-          ctx.fillStyle = "#060b16";
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
-          ctx.fillStyle = "#0b1120";
-          ctx.fill();
-          ctx.lineWidth = 1.8;
-          ctx.strokeStyle = "#334155";
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(wx, wheelY, wheelR * 0.68, 0, Math.PI * 2);
-          ctx.fillStyle = "#0f172a";
-          ctx.fill();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.stroke();
+          const bodyPath = () => {
+            ctx.beginPath();
+            ctx.moveTo(-108, -2);
+            ctx.quadraticCurveTo(-102, -16, -78, -22);
+            ctx.lineTo(-42, -38);
+            ctx.quadraticCurveTo(0, -44, 42, -34);
+            ctx.lineTo(78, -12);
+            ctx.lineTo(108, -4);
+            ctx.quadraticCurveTo(120, 0, 122, 12);
+            ctx.lineTo(120, 29);
+            ctx.quadraticCurveTo(116, 36, 108, 36);
+            ctx.lineTo(-106, 36);
+            ctx.quadraticCurveTo(-116, 36, -118, 24);
+            ctx.lineTo(-118, 8);
+            ctx.quadraticCurveTo(-116, 0, -108, -2);
+            ctx.closePath();
+          };
 
           ctx.save();
-          ctx.translate(wx, wheelY);
-          ctx.rotate(wheelAngle);
-          for (let s = 0; s < 5; s++) {
-            ctx.save();
-            ctx.rotate((s * Math.PI * 2) / 5);
-            ctx.fillStyle = "#e2e8f0";
-            ctx.beginPath();
-            ctx.moveTo(-2.3, -3.5);
-            ctx.lineTo(2.9, -(wheelR * 0.63));
-            ctx.lineTo(6.0, -(wheelR * 0.56));
-            ctx.lineTo(2.2, -3.2);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
+          bodyPath();
+          ctx.clip();
+
+          const bodyGrad = ctx.createLinearGradient(0, -42, 0, 38);
+          bodyGrad.addColorStop(0, shadeHex(accent, 0.28));
+          bodyGrad.addColorStop(0.4, shadeHex(accent, -0.15));
+          bodyGrad.addColorStop(1, "#0f172a");
+          ctx.fillStyle = bodyGrad;
+          ctx.fillRect(-130, -50, 264, 94);
+
+          // Dark lower rocker sill
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(-130, 30, 264, 10);
+
+          // Tinted flush glasshouse
+          const glassGrad = ctx.createLinearGradient(-86, -38, 72, -8);
+          glassGrad.addColorStop(0, "#0b1322");
+          glassGrad.addColorStop(0.55, "#16243d");
+          glassGrad.addColorStop(1, "#0f172a");
+          ctx.fillStyle = glassGrad;
+          ctx.beginPath();
+          ctx.moveTo(-76, -16);
+          ctx.lineTo(-38, -34);
+          ctx.quadraticCurveTo(0, -39, 36, -30);
+          ctx.lineTo(66, -10);
+          ctx.lineTo(56, -8);
+          ctx.lineTo(-76, -8);
+          ctx.closePath();
+          ctx.fill();
+
+          // Accent shoulder light line
+          ctx.strokeStyle = "rgba(255,255,255,0.42)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-104, 12);
+          ctx.lineTo(108, 12);
+          ctx.stroke();
+
+          // Illuminated charging indicator
+          if (isCharging) {
+            fillRoundRect(portX, portY, 13, 11, 3, "#10b981", "#a7f3d0", 1);
           }
+
+          // LED Headlight & Taillight
+          ctx.save();
+          ctx.shadowColor = "#e0f2fe";
+          ctx.shadowBlur = 10;
+          fillRoundRect(100, -1, 18, 5, 2.5, "#f8fafc");
+          ctx.restore();
+          fillRoundRect(-118, -1, 10, 5, 2, "#ef4444");
+
           ctx.restore();
 
-          ctx.beginPath();
-          ctx.arc(wx, wheelY, 4.2, 0, Math.PI * 2);
-          ctx.fillStyle = "#1e293b";
-          ctx.fill();
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 1;
+          bodyPath();
+          ctx.strokeStyle = isCharging ? "rgba(52,211,153,0.75)" : "rgba(226,232,240,0.45)";
+          ctx.lineWidth = 1.8;
           ctx.stroke();
+
+          // Rotating 5-spoke aero wheels
+          for (const wx of wheelPositions) {
+            ctx.beginPath();
+            ctx.arc(wx, wheelY, wheelR + 3, Math.PI, 0, false);
+            ctx.fillStyle = "#060b16";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+            ctx.fillStyle = "#0b1120";
+            ctx.fill();
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = "#334155";
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(wx, wheelY, wheelR * 0.68, 0, Math.PI * 2);
+            ctx.fillStyle = "#0f172a";
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(wx, wheelY);
+            ctx.rotate(wheelAngle);
+            for (let s = 0; s < 5; s++) {
+              ctx.save();
+              ctx.rotate((s * Math.PI * 2) / 5);
+              ctx.fillStyle = "#e2e8f0";
+              ctx.beginPath();
+              ctx.moveTo(-2.3, -3.5);
+              ctx.lineTo(2.9, -(wheelR * 0.63));
+              ctx.lineTo(6.0, -(wheelR * 0.56));
+              ctx.lineTo(2.2, -3.2);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(wx, wheelY, 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = "#1e293b";
+            ctx.fill();
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
         }
 
         // Pulsing emerald bolt when charging
@@ -2945,6 +2836,7 @@
 
       buildStaticUI();
       setAspect(aspect);
+      playerReady = true;
       requestAnimationFrame(tick);
     })();
   </script>
